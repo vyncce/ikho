@@ -1,15 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import {
+  Check,
   ExternalLink,
   Heart,
+  ListPlus,
   Loader2,
   Pause,
   Pencil,
   Play,
+  Plus,
   Radio,
   Trash2,
 } from 'lucide-react';
+import { useRadioStore } from '@/store/useRadioStore';
 import type { PlaybackStatus, RadioStation } from '@/types/radio';
 
 interface StationCardProps {
@@ -39,6 +44,20 @@ export function StationCard({
 }: StationCardProps) {
   const isPlaying = isCurrent && playbackStatus === 'playing';
   const isLoading = isCurrent && playbackStatus === 'loading';
+
+  const playlists = useRadioStore((s) => s.playlists);
+  const toggleStationInPlaylist = useRadioStore((s) => s.toggleStationInPlaylist);
+  const createPlaylist = useRadioStore((s) => s.createPlaylist);
+
+  const [isPlaylistMenuOpen, setIsPlaylistMenuOpen] = useState(false);
+  const [quickPlaylistName, setQuickPlaylistName] = useState('');
+
+  const handleQuickCreatePlaylist = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickPlaylistName.trim()) return;
+    createPlaylist(quickPlaylistName.trim(), [station.id]);
+    setQuickPlaylistName('');
+  };
 
   return (
     <article
@@ -126,6 +145,19 @@ export function StationCard({
             )}
             <button
               type="button"
+              onClick={() => setIsPlaylistMenuOpen((prev) => !prev)}
+              title="Ajouter ou retirer d'une playlist"
+              aria-label="Gérer les playlists de cette station"
+              className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                isPlaylistMenuOpen
+                  ? 'bg-indigo-600/20 text-indigo-300'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              }`}
+            >
+              <ListPlus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => onToggleFavorite(station.id)}
               aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
               className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
@@ -143,6 +175,64 @@ export function StationCard({
         <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-400">
           {station.description}
         </p>
+
+        {/* Inline Playlist Assignment Menu */}
+        {isPlaylistMenuOpen && (
+          <div className="mt-3 rounded-xl border border-indigo-500/40 bg-slate-950/95 p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-indigo-300">
+              <span>Ajouter à une playlist</span>
+              <button
+                type="button"
+                onClick={() => setIsPlaylistMenuOpen(false)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                Fermer
+              </button>
+            </div>
+            {playlists.length === 0 ? (
+              <p className="text-[11px] text-slate-500">
+                Aucune playlist personnalisée. Créez-en une ci-dessous :
+              </p>
+            ) : (
+              <div className="max-h-32 space-y-1 overflow-y-auto">
+                {playlists.map((pl) => {
+                  const isInPlaylist = pl.stationIds.includes(station.id);
+                  return (
+                    <button
+                      key={pl.id}
+                      type="button"
+                      onClick={() => toggleStationInPlaylist(pl.id, station.id)}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                        isInPlaylist
+                          ? 'bg-indigo-600/25 text-indigo-200 border border-indigo-500/40'
+                          : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                      }`}
+                    >
+                      <span className="truncate">{pl.name}</span>
+                      {isInPlaylist && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <form onSubmit={handleQuickCreatePlaylist} className="flex items-center gap-1.5 pt-1">
+              <input
+                type="text"
+                value={quickPlaylistName}
+                onChange={(e) => setQuickPlaylistName(e.target.value)}
+                placeholder="Nouvelle playlist..."
+                className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+              >
+                <Plus className="h-3 w-3" />
+                <span>Créer</span>
+              </button>
+            </form>
+          </div>
+        )}
       </div>
 
       {/* Bottom Row: Tags + Audio Specs */}

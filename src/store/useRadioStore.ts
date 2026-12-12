@@ -6,15 +6,29 @@ import type {
   FilterState,
   NewStationInput,
   PlaybackStatus,
+  RadioPlaylist,
   RadioStation,
   StationCategory,
   VisualizerMode,
 } from '@/types/radio';
 
+export const SYSTEM_PLAYLIST_ID = 'system';
+
+export function getSystemPlaylist(): RadioPlaylist {
+  return {
+    id: SYSTEM_PLAYLIST_ID,
+    name: 'Playliste System',
+    stationIds: DEFAULT_STATIONS.map((s) => s.id),
+    isSystem: true,
+  };
+}
+
 interface RadioState {
   // Persisted user data
   customStations: RadioStation[];
   favoriteIds: string[];
+  playlists: RadioPlaylist[];
+  activePlaylistId: string;
   currentStationId: string | null;
   volume: number;
   isMuted: boolean;
@@ -34,6 +48,17 @@ interface RadioState {
   deleteCustomStation: (id: string) => void;
   importCustomStations: (stations: NewStationInput[]) => number;
   toggleFavorite: (stationId: string) => void;
+
+  // Actions - Playlists
+  setActivePlaylist: (playlistId: string) => void;
+  createPlaylist: (name: string, initialStationIds?: string[]) => RadioPlaylist;
+  renamePlaylist: (playlistId: string, name: string) => void;
+  deletePlaylist: (playlistId: string) => void;
+  toggleStationInPlaylist: (playlistId: string, stationId: string) => void;
+  importPlaylistFromM3U: (
+    name: string,
+    stations: NewStationInput[]
+  ) => { playlist: RadioPlaylist; addedStationsCount: number };
 
   // Actions - Playback
   selectStation: (stationId: string) => void;
@@ -79,6 +104,8 @@ export const useRadioStore = create<RadioState>()(
     (set, get) => ({
       customStations: [],
       favoriteIds: ['fip-national', 'somafm-groove-salad', 'tsf-jazz', 'radio-nova'],
+      playlists: [],
+      activePlaylistId: SYSTEM_PLAYLIST_ID,
       currentStationId: 'fip-national',
       volume: 0.8,
       isMuted: false,
@@ -123,10 +150,15 @@ export const useRadioStore = create<RadioState>()(
         set((state) => {
           const nextCustom = state.customStations.filter((s) => s.id !== id);
           const nextFavorites = state.favoriteIds.filter((favId) => favId !== id);
+          const nextPlaylists = state.playlists.map((pl) => ({
+            ...pl,
+            stationIds: pl.stationIds.filter((sId) => sId !== id),
+          }));
           const isDeletingCurrent = state.currentStationId === id;
           return {
             customStations: nextCustom,
             favoriteIds: nextFavorites,
+            playlists: nextPlaylists,
             currentStationId: isDeletingCurrent ? DEFAULT_STATIONS[0]?.id ?? null : state.currentStationId,
             playbackStatus: isDeletingCurrent ? 'idle' : state.playbackStatus,
           };
@@ -174,6 +206,110 @@ export const useRadioStore = create<RadioState>()(
               : [...state.favoriteIds, stationId],
           };
         });
+      },
+
+      setActivePlaylist: (playlistId) => {
+        set({ activePlaylistId: playlistId || SYSTEM_PLAYLIST_ID });
+      },
+
+      createPlaylist: (name, initialStationIds = []) => {
+        const trimmed = name.trim() || 'Nouvelle playlist';
+        const newPlaylist: RadioPlaylist = {
+          id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: trimmed,
+          stationIds: Array.from(new Set(initialStationIds)),
+          isSystem: false,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          playlists: [...state.playlists, newPlaylist],
+        }));
+        return newPlaylist;
+      },
+
+      renamePlaylist: (playlistId, name) => {
+        if (playlistId === SYSTEM_PLAYLIST_ID) return;
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        set((state) => ({
+          playlists: state.playlists.map((pl) =>
+            pl.id === playlistId ? { ...pl, name: trimmed } : pl
+          ),
+        }));
+      },
+
+      deletePlaylist: (playlistId) => {
+        if (playlistId === SYSTEM_PLAYLIST_ID) return;
+        set((state) => ({
+          playlists: state.playlists.filter((pl) => pl.id !== playlistId),
+          activePlaylistId:
+            state.activePlaylistId === playlistId
+              ? SYSTEM_PLAYLIST_ID
+              : state.activePlaylistId,
+        }));
+      },
+
+      toggleStationInPlaylist: (playlistId, stationId) => {
+        if (playlistId === SYSTEM_PLAYLIST_ID) return;
+        set((state) => ({
+          playlists: state.playlists.map((pl) => {
+            if (pl.id !== playlistId) return pl;
+            const exists = pl.stationIds.includes(stationId);
+            return {
+              ...pl,
+              stationIds: exists
+                ? pl.stationIds.filter((id) => id !== stationId)
+                : [...pl.stationIds, stationId],
+            };
+          }),
+        }));
+      },
+
+      importPlaylistFromM3U: (name, inputs) => {
+        const state = get();
+        const allExisting = [...DEFAULT_STATIONS, ...state.customStations];
+        const urlToId = new Map<string, string>();
+        for (const s of allExisting) {
+          urlToId.set(s.streamUrl.trim().toLowerCase(), s.id);
+        }
+
+        const toAdd: RadioStation[] = [];
+        const targetIds: string[] = [];
+
+        for (const input of inputs) {
+          const normalizedUrl = input.streamUrl.trim().toLowerCase();
+          if (!normalizedUrl) continue;
+          const existingId = urlToId.get(normalizedUrl);
+          if (existingId) {
+            targetIds.push(existingId);
+          } else {
+            const newId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${toAdd.length}`;
+            urlToId.set(normalizedUrl, newId);
+            toAdd.push({
+              ...input,
+              id: newId,
+              isCustom: true,
+              createdAt: new Date().toISOString(),
+            });
+            targetIds.push(newId);
+          }
+        }
+
+        const newPlaylist: RadioPlaylist = {
+          id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: name.trim() || 'Playlist importée',
+          stationIds: Array.from(new Set(targetIds)),
+          isSystem: false,
+          createdAt: new Date().toISOString(),
+        };
+
+        set((curr) => ({
+          customStations: toAdd.length > 0 ? [...toAdd, ...curr.customStations] : curr.customStations,
+          playlists: [...curr.playlists, newPlaylist],
+          activePlaylistId: newPlaylist.id,
+        }));
+
+        return { playlist: newPlaylist, addedStationsCount: toAdd.length };
       },
 
       selectStation: (stationId) => {
@@ -329,6 +465,8 @@ export const useRadioStore = create<RadioState>()(
       partialize: (state) => ({
         customStations: state.customStations,
         favoriteIds: state.favoriteIds,
+        playlists: state.playlists,
+        activePlaylistId: state.activePlaylistId,
         currentStationId: state.currentStationId,
         volume: state.volume,
         isMuted: state.isMuted,

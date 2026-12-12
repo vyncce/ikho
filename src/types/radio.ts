@@ -61,3 +61,11 @@ export interface NewStationInput {
   accentColor: string;
   description: string;
 }
+
+export interface RadioPlaylist {
+  id: string;
+  name: string;
+  stationIds: string[];
+  isSystem: boolean;
+  createdAt?: string;
+}

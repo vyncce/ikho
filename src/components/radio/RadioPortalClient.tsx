@@ -7,15 +7,23 @@ import { Header } from '@/components/layout/Header';
 import { PlayerDock } from '@/components/player/PlayerDock';
 import { AddStationModal } from '@/components/radio/AddStationModal';
 import { ImportExportModal } from '@/components/radio/ImportExportModal';
+import { PlaylistBar } from '@/components/radio/PlaylistBar';
 import { StationGrid } from '@/components/radio/StationGrid';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
-import { getAllStations, useRadioStore } from '@/store/useRadioStore';
+import {
+  getAllStations,
+  getSystemPlaylist,
+  SYSTEM_PLAYLIST_ID,
+  useRadioStore,
+} from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 export function RadioPortalClient() {
   const customStations = useRadioStore((s) => s.customStations);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
+  const playlists = useRadioStore((s) => s.playlists);
+  const activePlaylistId = useRadioStore((s) => s.activePlaylistId);
   const currentStationId = useRadioStore((s) => s.currentStationId);
   const activeTab = useRadioStore((s) => s.activeTab);
   const filters = useRadioStore((s) => s.filters);
@@ -26,6 +34,10 @@ export function RadioPortalClient() {
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
 
   const allStations = getAllStations(customStations);
+  const activePlaylist =
+    activePlaylistId === SYSTEM_PLAYLIST_ID
+      ? getSystemPlaylist()
+      : playlists.find((p) => p.id === activePlaylistId) ?? getSystemPlaylist();
 
   // Aggregate total listened minutes per station
   const stationMinutesMap: Record<string, number> = {};
@@ -41,6 +53,11 @@ export function RadioPortalClient() {
   const query = filters.searchQuery.trim().toLowerCase();
   const filteredStations = allStations
     .filter((station) => {
+      if (filters.selectedOrigin !== 'CUSTOM') {
+        if (!activePlaylist.stationIds.includes(station.id)) {
+          return false;
+        }
+      }
       if (filters.selectedOrigin === 'FAVORITES' && !favoriteIds.includes(station.id)) {
         return false;
       }
@@ -159,15 +176,18 @@ export function RadioPortalClient() {
         </div>
 
         {activeTab === 'stations' ? (
-          <StationGrid
-            stations={filteredStations}
-            allStationsCount={allStations.length}
-            customCount={customStations.length}
-            favoritesCount={favoriteIds.length}
-            stationMinutesMap={stationMinutesMap}
-            onOpenAddModal={handleOpenCreateModal}
-            onEditStation={handleOpenEditModal}
-          />
+          <div className="space-y-4">
+            <PlaylistBar />
+            <StationGrid
+              stations={filteredStations}
+              allStationsCount={allStations.length}
+              customCount={customStations.length}
+              favoritesCount={favoriteIds.length}
+              stationMinutesMap={stationMinutesMap}
+              onOpenAddModal={handleOpenCreateModal}
+              onEditStation={handleOpenEditModal}
+            />
+          </div>
         ) : (
           <ListeningAnalytics allStations={allStations} />
         )}

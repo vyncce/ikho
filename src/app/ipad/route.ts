@@ -668,6 +668,80 @@ export async function GET(): Promise<Response> {
       color: #94a3b8;
       text-decoration: underline;
     }
+
+    /* Playlists Bar */
+    .playlists-bar {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .pl-header {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .pl-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .pl-actions {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+
+    .pl-pills {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+    }
+
+    .pl-btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      margin-left: 6px;
+    }
+
+    .pl-assign-item {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #020617;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .pl-assign-item-on {
+      border-color: #ec4899;
+      background-color: #2b1429;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -725,6 +799,18 @@ export async function GET(): Promise<Response> {
 
     <!-- Catalog & Filters -->
     <div class="catalog-section">
+      <div class="playlists-bar">
+        <div class="pl-header">
+          <span class="pl-heading">Playlists</span>
+          <div class="pl-actions">
+            <button id="renamePlBtn" type="button" class="btn pl-btn-sm" style="display:none;">Renommer</button>
+            <button id="deletePlBtn" type="button" class="btn btn-danger pl-btn-sm" style="display:none;">Supprimer</button>
+            <button id="newPlBtn" type="button" class="btn btn-primary pl-btn-sm">+ Playlist</button>
+          </div>
+        </div>
+        <div id="playlistPills" class="pl-pills"></div>
+      </div>
+
       <div class="filters-bar">
         <div class="filter-row">
           <input id="searchInput" type="search" class="search-input" placeholder="Rechercher une radio, un genre, un pays..." />
@@ -791,6 +877,45 @@ export async function GET(): Promise<Response> {
     </div>
   </div>
 
+  <!-- Playlist Name Modal (Create / Rename) -->
+  <div id="playlistNameModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="plNameModalTitle" class="modal-title">Nouvelle playlist</h2>
+        <button id="closePlNameModalBtn" type="button" class="btn">Fermer</button>
+      </div>
+      <form id="playlistNameForm">
+        <input id="editPlaylistId" type="hidden" value="" />
+        <div class="form-group">
+          <label class="form-label" for="playlistNameInput">Nom de la playlist *</label>
+          <input id="playlistNameInput" type="text" class="form-control" required placeholder="Ex: Matin, Jazz, Focus..." />
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <div>
+            <button id="cancelPlNameModalBtn" type="button" class="btn">Annuler</button>
+            <button type="submit" class="btn btn-primary ml-8">Enregistrer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Station to Playlists Modal -->
+  <div id="playlistAssignModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="assignModalTitle" class="modal-title">Playlists de la station</h2>
+        <button id="closeAssignModalBtn" type="button" class="btn">Fermer</button>
+      </div>
+      <div id="assignListContainer"></div>
+      <form id="quickCreatePlForm" style="margin-top:12px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;">
+        <input id="quickPlInput" type="text" class="form-control" placeholder="Créer une nouvelle playlist..." style="margin-right:8px;" />
+        <button type="submit" class="btn btn-primary">Créer</button>
+      </form>
+    </div>
+  </div>
+
   <audio id="radioAudio" preload="none" playsinline webkit-playsinline></audio>
 
   <script>
@@ -803,17 +928,23 @@ export async function GET(): Promise<Response> {
       var STORAGE_CUSTOM_KEY = 'ikho_ipad_custom_stations_v1';
       var STORAGE_FAVS_KEY = 'ikho_ipad_favorites_v1';
       var STORAGE_LAST_KEY = 'ikho_ipad_last_station_v1';
+      var STORAGE_PLAYLISTS_KEY = 'ikho_ipad_playlists_v1';
+      var STORAGE_ACTIVE_PL_KEY = 'ikho_ipad_active_playlist_v1';
+      var SYSTEM_PLAYLIST_ID = 'system';
 
       var state = {
         customStations: [],
         favoriteIds: [],
+        playlists: [],
+        activePlaylistId: SYSTEM_PLAYLIST_ID,
         currentStationId: null,
         playbackStatus: 'idle', // idle | loading | playing | paused | error
         errorMessage: '',
         originFilter: 'ALL',
         categoryFilter: 'ALL',
         searchQuery: '',
-        kioskMode: false
+        kioskMode: false,
+        assigningStationId: null
       };
 
       var audio = document.getElementById('radioAudio');
@@ -889,12 +1020,41 @@ export async function GET(): Promise<Response> {
         return indexOfArray(state.favoriteIds, id) !== -1;
       }
 
+      function getSystemPlaylist() {
+        var ids = [];
+        for (var i = 0; i < DEFAULT_STATIONS.length; i++) {
+          ids.push(DEFAULT_STATIONS[i].id);
+        }
+        return {
+          id: SYSTEM_PLAYLIST_ID,
+          name: 'Playliste System',
+          stationIds: ids,
+          isSystem: true
+        };
+      }
+
+      function getActivePlaylist() {
+        if (state.activePlaylistId === SYSTEM_PLAYLIST_ID) {
+          return getSystemPlaylist();
+        }
+        for (var i = 0; i < state.playlists.length; i++) {
+          if (state.playlists[i].id === state.activePlaylistId) {
+            return state.playlists[i];
+          }
+        }
+        return getSystemPlaylist();
+      }
+
       function getFilteredStations() {
         var all = getAllStations();
+        var activePl = getActivePlaylist();
         var q = (state.searchQuery || '').toLowerCase();
         var result = [];
         for (var i = 0; i < all.length; i++) {
           var s = all[i];
+          if (state.originFilter !== 'CUSTOM') {
+            if (indexOfArray(activePl.stationIds, s.id) === -1) continue;
+          }
           if (state.originFilter === 'FAVORITES' && !isFavorite(s.id)) continue;
           if (state.originFilter === 'CUSTOM' && !s.isCustom) continue;
           if (state.categoryFilter !== 'ALL' && s.category !== state.categoryFilter) continue;
@@ -1119,6 +1279,39 @@ export async function GET(): Promise<Response> {
         document.getElementById('countCustom').textContent = String(state.customStations.length);
       }
 
+      function renderPlaylistsBar() {
+        var container = document.getElementById('playlistPills');
+        var renameBtn = document.getElementById('renamePlBtn');
+        var deleteBtn = document.getElementById('deletePlBtn');
+        var sysPl = getSystemPlaylist();
+        var list = [sysPl];
+        var i;
+        for (i = 0; i < state.playlists.length; i++) {
+          list.push(state.playlists[i]);
+        }
+
+        var activePl = getActivePlaylist();
+        if (activePl.isSystem) {
+          renameBtn.style.display = 'none';
+          deleteBtn.style.display = 'none';
+        } else {
+          renameBtn.style.display = 'inline-block';
+          deleteBtn.style.display = 'inline-block';
+        }
+
+        var html = '';
+        for (i = 0; i < list.length; i++) {
+          var pl = list[i];
+          var isActive = pl.id === activePl.id;
+          var cls = isActive ? 'tab-btn tab-btn-active' : 'tab-btn';
+          var prefix = pl.isSystem ? '&#128274; ' : '';
+          html += '<button type="button" class="' + cls + '" data-pl-id="' + escapeHtml(pl.id) + '">' +
+            prefix + escapeHtml(pl.name) + ' (' + String(pl.stationIds.length) + ')' +
+          '</button>';
+        }
+        container.innerHTML = html;
+      }
+
       function renderGrid() {
         var grid = document.getElementById('stationGrid');
         var list = getFilteredStations();
@@ -1153,6 +1346,7 @@ export async function GET(): Promise<Response> {
                 '<button type="button" class="btn ' + (isCurrent ? 'btn-primary' : '') + ' card-btn-play" data-action="play" data-id="' + escapeHtml(s.id) + '">' + playLabel + '</button>' +
                 '<div class="card-right-actions">' +
                   (s.isCustom ? '<button type="button" class="icon-btn" data-action="edit" data-id="' + escapeHtml(s.id) + '">Éditer</button>' : '') +
+                  '<button type="button" class="icon-btn" data-action="playlist" data-id="' + escapeHtml(s.id) + '">+ PL</button>' +
                   '<button type="button" class="' + favClass + '" data-action="fav" data-id="' + escapeHtml(s.id) + '">&#9733;</button>' +
                 '</div>' +
               '</div>' +
@@ -1254,11 +1448,187 @@ export async function GET(): Promise<Response> {
               toggleFavorite(id);
             } else if (action === 'edit' && station) {
               openModal(station);
+            } else if (action === 'playlist' && station) {
+              openAssignModal(station);
             }
             return;
           }
           target = target.parentNode;
         }
+      });
+
+      // Playlist bar & modals logic
+      function openPlaylistNameModal(plToEdit) {
+        var modal = document.getElementById('playlistNameModal');
+        var title = document.getElementById('plNameModalTitle');
+        if (plToEdit) {
+          title.textContent = 'Renommer la playlist';
+          document.getElementById('editPlaylistId').value = plToEdit.id;
+          document.getElementById('playlistNameInput').value = plToEdit.name;
+        } else {
+          title.textContent = 'Nouvelle playlist';
+          document.getElementById('editPlaylistId').value = '';
+          document.getElementById('playlistNameInput').value = '';
+        }
+        modal.style.display = 'block';
+      }
+
+      function closePlaylistNameModal() {
+        document.getElementById('playlistNameModal').style.display = 'none';
+      }
+
+      function renderAssignModalList() {
+        var container = document.getElementById('assignListContainer');
+        var stationId = state.assigningStationId;
+        if (!stationId) return;
+        if (state.playlists.length === 0) {
+          container.innerHTML = '<p style="color:#94a3b8;font-size:14px;">Aucune playlist personnalisée. Créez-en une ci-dessous :</p>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < state.playlists.length; i++) {
+          var pl = state.playlists[i];
+          var isIn = indexOfArray(pl.stationIds, stationId) !== -1;
+          var cls = isIn ? 'pl-assign-item pl-assign-item-on' : 'pl-assign-item';
+          html += '<button type="button" class="' + cls + '" data-assign-pl="' + escapeHtml(pl.id) + '">' +
+            '<span>' + escapeHtml(pl.name) + ' (' + String(pl.stationIds.length) + ')</span>' +
+            '<span>' + (isIn ? '&#10003;' : '+') + '</span>' +
+          '</button>';
+        }
+        container.innerHTML = html;
+      }
+
+      function openAssignModal(station) {
+        state.assigningStationId = station.id;
+        document.getElementById('assignModalTitle').textContent = 'Playlists : ' + station.name;
+        document.getElementById('quickPlInput').value = '';
+        renderAssignModalList();
+        document.getElementById('playlistAssignModal').style.display = 'block';
+      }
+
+      function closeAssignModal() {
+        state.assigningStationId = null;
+        document.getElementById('playlistAssignModal').style.display = 'none';
+      }
+
+      document.getElementById('playlistPills').addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== this) {
+          if (target.getAttribute && target.getAttribute('data-pl-id')) {
+            state.activePlaylistId = target.getAttribute('data-pl-id');
+            writeStorage(STORAGE_ACTIVE_PL_KEY, state.activePlaylistId);
+            renderPlaylistsBar();
+            renderGrid();
+            return;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      document.getElementById('newPlBtn').addEventListener('click', function () {
+        openPlaylistNameModal(null);
+      });
+
+      document.getElementById('renamePlBtn').addEventListener('click', function () {
+        var activePl = getActivePlaylist();
+        if (!activePl.isSystem) openPlaylistNameModal(activePl);
+      });
+
+      document.getElementById('deletePlBtn').addEventListener('click', function () {
+        var activePl = getActivePlaylist();
+        if (activePl.isSystem) return;
+        var next = [];
+        for (var i = 0; i < state.playlists.length; i++) {
+          if (state.playlists[i].id !== activePl.id) next.push(state.playlists[i]);
+        }
+        state.playlists = next;
+        state.activePlaylistId = SYSTEM_PLAYLIST_ID;
+        writeStorage(STORAGE_PLAYLISTS_KEY, state.playlists);
+        writeStorage(STORAGE_ACTIVE_PL_KEY, state.activePlaylistId);
+        renderPlaylistsBar();
+        renderGrid();
+      });
+
+      document.getElementById('closePlNameModalBtn').addEventListener('click', closePlaylistNameModal);
+      document.getElementById('cancelPlNameModalBtn').addEventListener('click', closePlaylistNameModal);
+
+      document.getElementById('playlistNameForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('editPlaylistId').value;
+        var name = document.getElementById('playlistNameInput').value.replace(/^\s+|\s+$/g, '');
+        if (!name) return;
+
+        if (editId) {
+          for (var i = 0; i < state.playlists.length; i++) {
+            if (state.playlists[i].id === editId) {
+              state.playlists[i].name = name;
+              break;
+            }
+          }
+        } else {
+          var newPl = {
+            id: 'pl-' + String(new Date().getTime()),
+            name: name,
+            stationIds: [],
+            isSystem: false
+          };
+          state.playlists.push(newPl);
+          state.activePlaylistId = newPl.id;
+          writeStorage(STORAGE_ACTIVE_PL_KEY, state.activePlaylistId);
+        }
+
+        writeStorage(STORAGE_PLAYLISTS_KEY, state.playlists);
+        closePlaylistNameModal();
+        renderPlaylistsBar();
+        renderGrid();
+      });
+
+      document.getElementById('closeAssignModalBtn').addEventListener('click', closeAssignModal);
+
+      document.getElementById('assignListContainer').addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== this) {
+          if (target.getAttribute && target.getAttribute('data-assign-pl')) {
+            var plId = target.getAttribute('data-assign-pl');
+            var stationId = state.assigningStationId;
+            if (!stationId) return;
+            for (var i = 0; i < state.playlists.length; i++) {
+              if (state.playlists[i].id === plId) {
+                var idx = indexOfArray(state.playlists[i].stationIds, stationId);
+                if (idx === -1) {
+                  state.playlists[i].stationIds.push(stationId);
+                } else {
+                  state.playlists[i].stationIds.splice(idx, 1);
+                }
+                break;
+              }
+            }
+            writeStorage(STORAGE_PLAYLISTS_KEY, state.playlists);
+            renderAssignModalList();
+            renderPlaylistsBar();
+            renderGrid();
+            return;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      document.getElementById('quickCreatePlForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('quickPlInput').value.replace(/^\s+|\s+$/g, '');
+        if (!name || !state.assigningStationId) return;
+        var newPl = {
+          id: 'pl-' + String(new Date().getTime()),
+          name: name,
+          stationIds: [state.assigningStationId],
+          isSystem: false
+        };
+        state.playlists.push(newPl);
+        writeStorage(STORAGE_PLAYLISTS_KEY, state.playlists);
+        document.getElementById('quickPlInput').value = '';
+        renderAssignModalList();
+        renderPlaylistsBar();
+        renderGrid();
       });
 
       document.getElementById('searchInput').addEventListener('input', function () {
@@ -1395,6 +1765,9 @@ export async function GET(): Promise<Response> {
 
         state.customStations = readStorage(STORAGE_CUSTOM_KEY, []);
         state.favoriteIds = readStorage(STORAGE_FAVS_KEY, []);
+        state.playlists = readStorage(STORAGE_PLAYLISTS_KEY, []);
+        var savedPl = readStorage(STORAGE_ACTIVE_PL_KEY, SYSTEM_PLAYLIST_ID);
+        state.activePlaylistId = savedPl || SYSTEM_PLAYLIST_ID;
         var lastId = readStorage(STORAGE_LAST_KEY, null);
         if (lastId && findStationById(lastId)) {
           state.currentStationId = lastId;
@@ -1403,6 +1776,7 @@ export async function GET(): Promise<Response> {
         updateClock();
         window.setInterval(updateClock, 15000);
         renderCounts();
+        renderPlaylistsBar();
         renderPlayer();
         renderGrid();
       }

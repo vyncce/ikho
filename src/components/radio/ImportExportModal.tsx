@@ -6,12 +6,17 @@ import {
   Download,
   FileAudio,
   FileText,
+  ListMusic,
   Upload,
   X,
 } from 'lucide-react';
 import { downloadM3UFile, parseM3UContent } from '@/lib/m3u-parser';
 import { exportCatalogAndStatsToPDF } from '@/lib/pdf-exporter';
-import { useRadioStore } from '@/store/useRadioStore';
+import {
+  getSystemPlaylist,
+  SYSTEM_PLAYLIST_ID,
+  useRadioStore,
+} from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface ImportExportModalProps {
@@ -28,36 +33,55 @@ export function ImportExportModal({
   onClose,
 }: ImportExportModalProps) {
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
+  const playlists = useRadioStore((s) => s.playlists);
+  const activePlaylistId = useRadioStore((s) => s.activePlaylistId);
   const listeningHistory = useRadioStore((s) => s.listeningHistory);
   const importCustomStations = useRadioStore((s) => s.importCustomStations);
+  const importPlaylistFromM3U = useRadioStore((s) => s.importPlaylistFromM3U);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [rawM3uText, setRawM3uText] = useState('');
+  const [importPlaylistName, setImportPlaylistName] = useState('');
+  const [selectedExportPlaylistId, setSelectedExportPlaylistId] = useState(
+    activePlaylistId || SYSTEM_PLAYLIST_ID
+  );
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
+  const allPlaylists = [getSystemPlaylist(), ...playlists];
+  const selectedExportPlaylist =
+    allPlaylists.find((p) => p.id === selectedExportPlaylistId) ?? getSystemPlaylist();
   const favoriteStations = allStations.filter((s) => favoriteIds.includes(s.id));
+
+  const runImport = (text: string, sourceLabel?: string) => {
+    const parsed = parseM3UContent(text);
+    const playlistTitle = importPlaylistName.trim();
+    if (playlistTitle) {
+      const { playlist, addedStationsCount } = importPlaylistFromM3U(playlistTitle, parsed);
+      setFeedbackMessage(
+        `Playlist "${playlist.name}" créée (${playlist.stationIds.length} station(s), dont ${addedStationsCount} nouveau(x) flux).`
+      );
+      setImportPlaylistName('');
+      return;
+    }
+    const addedCount = importCustomStations(parsed);
+    setFeedbackMessage(
+      `${addedCount} nouveau(x) flux importé(s) sur ${parsed.length} détecté(s)${sourceLabel ? ` dans "${sourceLabel}"` : ''}.`
+    );
+  };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const text = await file.text();
-    const parsed = parseM3UContent(text);
-    const addedCount = importCustomStations(parsed);
-    setFeedbackMessage(
-      `${addedCount} nouveau(x) flux importé(s) sur ${parsed.length} détecté(s) dans "${file.name}".`
-    );
+    runImport(text, file.name);
     event.target.value = '';
   };
 
   const handlePasteImport = () => {
     if (!rawM3uText.trim()) return;
-    const parsed = parseM3UContent(rawM3uText);
-    const addedCount = importCustomStations(parsed);
-    setFeedbackMessage(
-      `${addedCount} nouveau(x) flux importé(s) sur ${parsed.length} détecté(s).`
-    );
+    runImport(rawM3uText);
     setRawM3uText('');
   };
 
@@ -196,6 +220,55 @@ export function ImportExportModal({
               </div>
             </button>
           </div>
+
+          {/* Export specific playlist */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="rounded-lg bg-indigo-500/15 p-2 text-indigo-400">
+                <ListMusic className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-white">
+                  Exporter une playlist spécifique (.m3u8)
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  {selectedExportPlaylist.stationIds.length} station(s) dans cette playlist
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedExportPlaylist.id}
+                onChange={(e) => setSelectedExportPlaylistId(e.target.value)}
+                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+              >
+                {allPlaylists.map((pl) => (
+                  <option key={pl.id} value={pl.id}>
+                    {pl.name} ({pl.stationIds.length})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = allStations.filter((s) =>
+                    selectedExportPlaylist.stationIds.includes(s.id)
+                  );
+                  const slug = selectedExportPlaylist.name
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '');
+                  downloadM3UFile(target, `ikho-${slug || 'playlist'}.m3u8`);
+                  setFeedbackMessage(
+                    `Playlist "${selectedExportPlaylist.name}" exportée (${target.length} stations).`
+                  );
+                }}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors cursor-pointer"
+              >
+                Exporter
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Section 2: Import M3U / M3U8 */}
@@ -203,6 +276,19 @@ export function ImportExportModal({
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             2. Importer une playlist (.m3u / .m3u8)
           </h3>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-slate-300">
+              Créer une playlist nommée à l’import (optionnel) :
+            </label>
+            <input
+              type="text"
+              value={importPlaylistName}
+              onChange={(e) => setImportPlaylistName(e.target.value)}
+              placeholder="Ex: Ma playlist Jazz (laisser vide pour importer uniquement dans Mes Flux)"
+              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
 
           <div className="flex flex-col gap-3">
             <input
