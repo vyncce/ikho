@@ -160,19 +160,23 @@ export function useAudioEngine(currentStation: RadioStation | null): AudioEngine
         }
       };
 
+      let attemptCancelled = false;
+
       audio.onplaying = () => {
-        if (isCancelled) return;
+        if (isCancelled || attemptCancelled || audioRef.current !== audio) return;
         connectWebAudio();
         setPlaybackStatus('playing', null);
       };
 
       audio.onwaiting = () => {
-        if (isCancelled) return;
+        if (isCancelled || attemptCancelled || audioRef.current !== audio) return;
         setPlaybackStatus('loading', null);
       };
 
-      const handleStreamError = () => {
-        if (isCancelled) return;
+      const handleStreamError = (err?: unknown) => {
+        if (isCancelled || attemptCancelled || audioRef.current !== audio) return;
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        attemptCancelled = true;
         // Automatic fallback: if CORS attempt failed, retry immediately without CORS
         if (useCors && !corsFailedUrlsRef.current.has(streamUrl)) {
           corsFailedUrlsRef.current.add(streamUrl);
@@ -187,7 +191,7 @@ export function useAudioEngine(currentStation: RadioStation | null): AudioEngine
         );
       };
 
-      audio.onerror = handleStreamError;
+      audio.onerror = () => handleStreamError();
 
       const isHls =
         currentStation.codec === 'hls' ||
@@ -205,7 +209,7 @@ export function useAudioEngine(currentStation: RadioStation | null): AudioEngine
         hls.loadSource(streamUrl);
         hls.attachMedia(audio);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (isCancelled) return;
+          if (isCancelled || attemptCancelled || audioRef.current !== audio) return;
           audio.play().catch(handleStreamError);
         });
         hls.on(Hls.Events.ERROR, (_event, data) => {

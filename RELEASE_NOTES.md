@@ -45,6 +45,7 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **audio** — Prevent stale CORS fallback play() rejection from showing false stream error while radio plays
 - **ipad** — Brighten station favicons in /ipad list by removing dark scrim overlay
 - **ipad** — Use position fixed header wrapper on /ipad so topbar and player stay pinned on iOS 10 Safari scroll
 - **analytics** — Fix duplicate React key error in ListeningAnalytics top stations bar chart
