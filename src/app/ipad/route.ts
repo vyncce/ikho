@@ -967,7 +967,7 @@ export async function GET(): Promise<Response> {
           <div class="pl-actions">
             <button id="renamePlBtn" type="button" class="btn pl-btn-sm" style="display:none;">Rename</button>
             <button id="deletePlBtn" type="button" class="btn btn-danger pl-btn-sm" style="display:none;">Delete</button>
-            <button id="newPlBtn" type="button" class="btn btn-primary pl-btn-sm">+ Profile</button>
+            <button id="newPlBtn" type="button" class="btn btn-primary pl-btn-sm">+ New</button>
           </div>
         </div>
         <div id="playlistPills" class="pl-pills"></div>
@@ -1166,7 +1166,7 @@ export async function GET(): Promise<Response> {
           systemProfile: 'System Profile',
           rename: 'Rename',
           del: 'Delete',
-          newProfile: '+ Profile',
+          newProfile: '+ New',
           searchPlaceholder: 'Search a radio, genre, country...',
           allCategories: 'All categories',
           viewStd: 'View: Standard',
@@ -1199,7 +1199,7 @@ export async function GET(): Promise<Response> {
           systemProfile: 'Profil System',
           rename: 'Renommer',
           del: 'Supprimer',
-          newProfile: '+ Profil',
+          newProfile: '+ Nouveau',
           searchPlaceholder: 'Rechercher une radio, un genre, un pays...',
           allCategories: 'Toutes catégories',
           viewStd: 'Vue : Standard',
@@ -1690,17 +1690,24 @@ export async function GET(): Promise<Response> {
         container.innerHTML = html;
       }
 
+      function trimStr(str) {
+        if (!str) return '';
+        return String(str).trim ? String(str).trim() : String(str);
+      }
+
       function getStationFaviconUrl(station) {
         if (!station) return '';
-        var logo = station.logoUrl ? String(station.logoUrl).replace(/^\s+|\s+$/g, '') : '';
+        var logo = trimStr(station.logoUrl);
         if (logo && (logo.indexOf('http://') === 0 || logo.indexOf('https://') === 0)) {
           return logo;
         }
-        var web = station.websiteUrl ? String(station.websiteUrl).replace(/^\s+|\s+$/g, '') : '';
+        var web = trimStr(station.websiteUrl);
         if (!web) return '';
-        var m = /^https?:\/\/([^\/?#]+)/i.exec(web);
-        if (!m || !m[1]) return '';
-        return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(m[1]) + '&sz=64';
+        if (web.indexOf('http://') !== 0 && web.indexOf('https://') !== 0) return '';
+        var hostPart = web.split('/')[2] || '';
+        var host = hostPart.split('?')[0].split('#')[0];
+        if (!host) return '';
+        return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
       }
 
       function renderViewModeBtn() {
@@ -1770,7 +1777,7 @@ export async function GET(): Promise<Response> {
           var liveBadge = isPlayingNow ? '<span class="live-badge">LIVE</span>' : '';
           var faviconUrl = getStationFaviconUrl(s);
           var faviconHtml = faviconUrl
-            ? '<img class="card-play-bg" src="' + escapeHtml(faviconUrl) + '" alt="" onerror="this.style.display=\'none\'" /><span class="card-play-scrim"></span>'
+            ? '<img class="card-play-bg" src="' + escapeHtml(faviconUrl) + '" alt="" onerror="this.style.opacity=0" /><span class="card-play-scrim"></span>'
             : '';
 
           var bgStyle = s.accentColor === '' ? 'background-color:transparent;' : 'background-color:' + escapeHtml(s.accentColor || '#ec4899') + ';';
@@ -1844,9 +1851,9 @@ export async function GET(): Promise<Response> {
 
       // Modal Add / Edit
       function updateFaviconPreview() {
-        var nameVal = document.getElementById('stationName').value.replace(/^\s+|\s+$/g, '');
-        var webVal = document.getElementById('stationWebsite').value.replace(/^\s+|\s+$/g, '');
-        var favVal = document.getElementById('stationFavicon').value.replace(/^\s+|\s+$/g, '');
+        var nameVal = trimStr(document.getElementById('stationName').value);
+        var webVal = trimStr(document.getElementById('stationWebsite').value);
+        var favVal = trimStr(document.getElementById('stationFavicon').value);
         var imgEl = document.getElementById('faviconPreviewImg');
         var txtEl = document.getElementById('faviconPreviewText');
         var boxEl = document.getElementById('faviconPreviewBox');
@@ -2063,7 +2070,7 @@ export async function GET(): Promise<Response> {
       document.getElementById('playlistNameForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var editId = document.getElementById('editPlaylistId').value;
-        var name = document.getElementById('playlistNameInput').value.replace(/^\s+|\s+$/g, '');
+        var name = trimStr(document.getElementById('playlistNameInput').value);
         if (!name) return;
 
         if (editId) {
@@ -2129,7 +2136,7 @@ export async function GET(): Promise<Response> {
 
       document.getElementById('quickCreatePlForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var name = document.getElementById('quickPlInput').value.replace(/^\s+|\s+$/g, '');
+        var name = trimStr(document.getElementById('quickPlInput').value);
         if (!name || !state.assigningStationId) return;
         var newProf = {
           id: 'prof-' + String(new Date().getTime()),
@@ -2178,10 +2185,10 @@ export async function GET(): Promise<Response> {
 
       // Discover Radio Browser (ES5 XMLHttpRequest)
       function isUrlAlreadyInCatalog(url) {
-        var norm = (url || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+        var norm = trimStr(url).toLowerCase();
         var all = getAllStations();
         for (var i = 0; i < all.length; i++) {
-          if ((all[i].streamUrl || '').replace(/^\s+|\s+$/g, '').toLowerCase() === norm) {
+          if (trimStr(all[i].streamUrl).toLowerCase() === norm) {
             return all[i];
           }
         }
@@ -2227,9 +2234,9 @@ export async function GET(): Promise<Response> {
       }
 
       function searchDiscover() {
-        var q = document.getElementById('discoverQuery').value.replace(/^\s+|\s+$/g, '');
+        var q = trimStr(document.getElementById('discoverQuery').value);
         var country = document.getElementById('discoverCountry').value;
-        var tag = document.getElementById('discoverTag').value.replace(/^\s+|\s+$/g, '');
+        var tag = trimStr(document.getElementById('discoverTag').value);
         var statusEl = document.getElementById('discoverStatus');
         var resultsEl = document.getElementById('discoverResults');
 
@@ -2344,7 +2351,7 @@ export async function GET(): Promise<Response> {
       document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
 
       document.getElementById('testStreamBtn').addEventListener('click', function () {
-        var url = document.getElementById('stationUrl').value.replace(/^\s+|\s+$/g, '');
+        var url = trimStr(document.getElementById('stationUrl').value);
         var statusEl = document.getElementById('testStatus');
         if (!url) {
           statusEl.textContent = 'Entrez une URL de flux d\\'abord.';
@@ -2371,7 +2378,7 @@ export async function GET(): Promise<Response> {
       document.getElementById('stationFavicon').addEventListener('input', updateFaviconPreview);
       document.getElementById('stationAccent').addEventListener('change', updateFaviconPreview);
       document.getElementById('autoFaviconBtn').addEventListener('click', function () {
-        var webVal = document.getElementById('stationWebsite').value.replace(/^\s+|\s+$/g, '');
+        var webVal = trimStr(document.getElementById('stationWebsite').value);
         if (!webVal) return;
         var autoUrl = getStationFaviconUrl({ websiteUrl: webVal });
         if (autoUrl) {
@@ -2383,14 +2390,14 @@ export async function GET(): Promise<Response> {
       document.getElementById('stationForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var editId = document.getElementById('editStationId').value;
-        var name = document.getElementById('stationName').value.replace(/^\s+|\s+$/g, '');
-        var url = document.getElementById('stationUrl').value.replace(/^\s+|\s+$/g, '');
+        var name = trimStr(document.getElementById('stationName').value);
+        var url = trimStr(document.getElementById('stationUrl').value);
         var category = document.getElementById('stationCategory').value;
-        var country = document.getElementById('stationCountry').value.replace(/^\s+|\s+$/g, '') || 'France';
-        var websiteUrl = document.getElementById('stationWebsite').value.replace(/^\s+|\s+$/g, '');
-        var logoUrl = document.getElementById('stationFavicon').value.replace(/^\s+|\s+$/g, '');
+        var country = trimStr(document.getElementById('stationCountry').value) || 'France';
+        var websiteUrl = trimStr(document.getElementById('stationWebsite').value);
+        var logoUrl = trimStr(document.getElementById('stationFavicon').value);
         var accentColor = document.getElementById('stationAccent').value;
-        var desc = document.getElementById('stationDesc').value.replace(/^\s+|\s+$/g, '');
+        var desc = trimStr(document.getElementById('stationDesc').value);
 
         if (!name || !url) return;
 

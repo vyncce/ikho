@@ -308,7 +308,7 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
                         <span className="absolute inset-0 bg-slate-950/40 group-hover:bg-slate-950/60 transition-colors" />
                       </>
                     )}
-                    <Play className="relative z-10 h-4 w-4 fill-current ml-0.5 drop-shadow" />
+                    <Play className="station-play-icon relative z-10 h-4 w-4 fill-current ml-0.5 drop-shadow" />
                   </button>
 
                   <div className="min-w-0 flex-1">

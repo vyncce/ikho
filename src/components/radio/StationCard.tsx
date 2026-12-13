@@ -114,11 +114,11 @@ export function StationCard({
             )}
             <span className="relative z-10 flex items-center justify-center">
               {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-white" />
+                <Loader2 className="station-play-icon h-4 w-4 animate-spin text-white" />
               ) : isPlaying ? (
-                <Pause className="h-4 w-4 fill-current text-white" />
+                <Pause className="station-play-icon h-4 w-4 fill-current text-white" />
               ) : (
-                <Play className="h-4 w-4 fill-current text-white ml-0.5 drop-shadow" />
+                <Play className="station-play-icon h-4 w-4 fill-current text-white ml-0.5 drop-shadow" />
               )}
             </span>
           </div>
@@ -211,9 +211,9 @@ export function StationCard({
               </>
             )}
             {isLoading ? (
-              <Loader2 className="relative z-10 h-4 w-4 animate-spin text-white" />
+              <Loader2 className="station-play-icon relative z-10 h-4 w-4 animate-spin text-white" />
             ) : isPlaying ? (
-              <Pause className="relative z-10 h-4 w-4 fill-current text-white" />
+              <Pause className="station-play-icon relative z-10 h-4 w-4 fill-current text-white" />
             ) : (
               <>
                 {!faviconUrl && (
@@ -221,7 +221,7 @@ export function StationCard({
                     {station.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
-                <Play className="relative z-10 h-4 w-4 fill-current text-white opacity-0 group-hover:opacity-100 transition-opacity ml-0.5 drop-shadow" />
+                <Play className="station-play-icon relative z-10 h-4 w-4 fill-current text-white opacity-0 group-hover:opacity-100 transition-opacity ml-0.5 drop-shadow" />
               </>
             )}
           </div>

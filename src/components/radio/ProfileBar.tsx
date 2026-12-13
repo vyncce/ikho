@@ -157,10 +157,11 @@ export function ProfileBar({
           <button
             type="button"
             onClick={onOpenImportExportModal}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-slate-700 hover:bg-slate-800 transition-colors cursor-pointer"
+            title={t.header.importExport}
+            aria-label={t.header.importExport}
+            className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 p-1.5 text-slate-200 hover:border-slate-700 hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-emerald-400" />
-            <span>M3U / PDF</span>
           </button>
 
           <button

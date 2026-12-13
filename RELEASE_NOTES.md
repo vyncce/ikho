@@ -15,6 +15,9 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **Technical Documentation & Agent Harness** — `docs/TECHNICAL.md`, `AGENTS.md`: Added architecture guide, iOS 10 ES5 invariants, verification checklist, and automated release-note workflow (`scripts/release-note.mjs`).
 
 ### Changed
+- **profile** — Shorten Add stream button label to Stream
+- **profile** — Make Backup/Import/Export button icon-only in ProfileBar
+- **profile** — Shorten New profile button label to New (Nouveau in FR) on / and /ipad
 - **grid** — Move icon-only Reset button right next to My Streams filter tab
 - **grid** — Shorten Favorites filter tab label to Fav on / and /ipad
 - **header** — Optimize top header for mobile, show active profile name, and move EN/FR, theme, M3U/PDF, and Add stream into ProfileBar
@@ -22,6 +25,8 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **theme** — Keep Play/Pause/Loader icons white on station row buttons in light theme
+- **ipad** — Fix JS syntax errors in /ipad template literal caused by regex literal slashes and unescaped onerror quotes
 - **header** — Keep top header sticky on all screen sizes including mobile
 - **grid** — Compact spacing and sizing of All, Fav, My Streams, and Reset buttons to fit on one mobile row
 - **header** — Stack 4-tab switcher full-width below brand on mobile and disable sticky header on small screens
