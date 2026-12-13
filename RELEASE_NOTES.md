@@ -15,11 +15,14 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **Technical Documentation & Agent Harness** — `docs/TECHNICAL.md`, `AGENTS.md`: Added architecture guide, iOS 10 ES5 invariants, verification checklist, and automated release-note workflow (`scripts/release-note.mjs`).
 
 ### Changed
+- **grid** — Move icon-only Reset button right next to My Streams filter tab
+- **grid** — Shorten Favorites filter tab label to Fav on / and /ipad
 - **header** — Optimize top header for mobile, show active profile name, and move EN/FR, theme, M3U/PDF, and Add stream into ProfileBar
 - **grid** — Remove redundant ikho Catalog (BUILT_IN) origin tab to align with System Profile and /ipad
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **header** — Stack 4-tab switcher full-width below brand on mobile and disable sticky header on small screens
 - **discover** — Match discovered stations against active profile and allow adding existing catalog streams into active custom profile
 - **profile** — Scope All station counter in StationGrid and /ipad to active profile stations instead of global catalog
 

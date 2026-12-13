@@ -983,7 +983,7 @@ export async function GET(): Promise<Response> {
         </div>
         <div class="tabs-row">
           <button type="button" class="tab-btn tab-btn-active" data-origin="ALL"><span id="tabAllLabel">All</span> (<span id="countAll">0</span>)</button>
-          <button type="button" class="tab-btn" data-origin="FAVORITES"><span id="tabFavLabel">Favorites</span> (<span id="countFav">0</span>)</button>
+          <button type="button" class="tab-btn" data-origin="FAVORITES"><span id="tabFavLabel">Fav</span> (<span id="countFav">0</span>)</button>
           <button type="button" class="tab-btn" data-origin="CUSTOM"><span id="tabCustomLabel">My radios</span> (<span id="countCustom">0</span>)</button>
         </div>
       </div>
@@ -1172,7 +1172,7 @@ export async function GET(): Promise<Response> {
           viewStd: 'View: Standard',
           viewMin: 'View: Minimal',
           tabAll: 'All',
-          tabFav: 'Favorites',
+          tabFav: 'Fav',
           tabCustom: 'My radios',
           footerHtml: 'Lightweight version compatible with iOS 10.3.4 (iPad 4) &bull; <a href="/?modern=1">Open modern version</a>',
           chooseStation: 'Choose a station',
@@ -1205,7 +1205,7 @@ export async function GET(): Promise<Response> {
           viewStd: 'Vue : Standard',
           viewMin: 'Vue : Minimaliste',
           tabAll: 'Toutes',
-          tabFav: 'Favoris',
+          tabFav: 'Fav',
           tabCustom: 'Mes radios',
           footerHtml: 'Version allégée compatible iOS 10.3.4 (iPad 4) &bull; <a href="/?modern=1">Ouvrir la version moderne</a>',
           chooseStation: 'Choisissez une station',

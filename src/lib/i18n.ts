@@ -222,7 +222,7 @@ const en: Translations = {
   },
   grid: {
     all: 'All',
-    favorites: 'Favorites',
+    favorites: 'Fav',
     myStreams: 'My Streams',
     sortBy: 'Sort:',
     sortAlpha: 'Alphabetical (A-Z)',
@@ -392,7 +392,7 @@ const fr: Translations = {
   },
   grid: {
     all: 'Toutes',
-    favorites: 'Favoris',
+    favorites: 'Fav',
     myStreams: 'Mes Flux',
     sortBy: 'Trier :',
     sortAlpha: 'Ordre alphabétique (A-Z)',

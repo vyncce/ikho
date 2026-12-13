@@ -32,10 +32,10 @@ export function Header() {
         t.profile.systemProfileName;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
+    <header className="relative sm:sticky sm:top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Brand + Navigation Tabs */}
-        <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-emerald-500 text-white shadow-lg shadow-indigo-500/20">
               <Radio className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -51,54 +51,54 @@ export function Header() {
           </div>
 
           {/* View Switcher (Profile / Radios / Discover / Analytics) */}
-          <div className="flex shrink-0 items-center rounded-xl bg-slate-900/90 p-0.5 sm:p-1 border border-slate-800">
+          <div className="grid grid-cols-4 sm:flex sm:shrink-0 items-center rounded-xl bg-slate-900/90 p-0.5 sm:p-1 border border-slate-800 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 sm:px-2.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'profile'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <User className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-              <span>{t.header.tabProfile}</span>
+              <span className="truncate">{t.header.tabProfile}</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('stations')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 sm:px-2.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'stations'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-              <span>{t.header.tabRadios}</span>
+              <span className="truncate">{t.header.tabRadios}</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('discover')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 sm:px-2.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'discover'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <Globe className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-              <span>{t.header.tabDiscover}</span>
+              <span className="truncate">{t.header.tabDiscover}</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('analytics')}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 sm:px-2.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'analytics'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <BarChart3 className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-              <span>{t.header.tabAnalytics}</span>
+              <span className="truncate">{t.header.tabAnalytics}</span>
             </button>
           </div>
         </div>

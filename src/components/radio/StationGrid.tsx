@@ -103,9 +103,21 @@ export function StationGrid({
               <Radio className="h-3.5 w-3.5" />
               <span>{t.grid.myStreams} ({customCount})</span>
             </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                title={t.common.reset}
+                aria-label={t.common.reset}
+                className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:border-slate-700 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Sort & Reset */}
+          {/* Sort & View Mode */}
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <Filter className="h-3.5 w-3.5 text-indigo-400" />
@@ -125,17 +137,6 @@ export function StationGrid({
                 <option value="recent">{t.grid.sortRecent}</option>
               </select>
             </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-xs text-slate-300 hover:border-slate-700 hover:text-white transition-colors cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>{t.common.reset}</span>
-              </button>
-            )}
 
             <button
               type="button"
