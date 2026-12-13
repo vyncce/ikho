@@ -42,7 +42,7 @@ export interface DailyStationStat {
 export interface FilterState {
   searchQuery: string;
   selectedCategory: StationCategory | 'ALL';
-  selectedOrigin: 'ALL' | 'CUSTOM' | 'FAVORITES';
+  selectedOrigin: 'ALL' | 'FAVORITES' | 'RECENTS';
   selectedCountry: string | 'ALL';
   sortBy: 'name' | 'most-listened' | 'bitrate' | 'recent';
 }
@@ -67,15 +67,3 @@ export type CardViewMode = 'standard' | 'minimal';
 export type Locale = 'en' | 'fr';
 
 export type ThemeMode = 'dark' | 'light';
-
-export interface RadioProfile {
-  id: string;
-  name: string;
-  stationIds: string[];
-  favoriteIds: string[];
-  cardViewMode: CardViewMode;
-  lastStationId: string | null;
-  filters: FilterState;
-  isSystem: boolean;
-  createdAt?: string;
-}

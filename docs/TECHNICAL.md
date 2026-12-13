@@ -32,13 +32,11 @@
 
 ---
 
-## 3. State Management & Profile Contexts (`PROFILE`)
+## 3. State Management & Catalog Model
 - Store: `src/store/useRadioStore.ts` (`ikho-radio-storage-v1` in `localStorage`).
-- **Profile / Context Model (`RadioProfile` in `src/types/radio.ts`)**:
-  - **`System Profile`** (`SYSTEM_PROFILE_ID = 'system'`): hardcoded, read-only (cannot be renamed/deleted, favorites and station list are fixed to `DEFAULT_STATIONS`).
-  - **Custom Profiles**: each stores its own `stationIds`, `favoriteIds`, `cardViewMode` (`'standard' | 'minimal'`), `lastStationId`, and `filters`.
-  - **Global Custom Catalog**: `customStations` is shared across all profiles so user-added or discovered stations can be assigned to any profile.
-- On `/ipad`, the same profile isolation model is mirrored in ES5 (`ikho_ipad_profiles_v1`, `ikho_ipad_active_profile_v1`).
+- **Unified Catalog**: `All` combines built-in `DEFAULT_STATIONS` with user-added `customStations` (via `+ Stream`, `Discover`, or `.m3u8` import).
+- **User Preferences**: `favoriteIds`, `cardViewMode` (`'standard' | 'minimal'`), `locale` (`'en' | 'fr'`), `theme` (`'dark' | 'light'`), and `currentStationId` are persisted in `localStorage`.
+- On `/ipad`, the same model is mirrored in ES5 (`ikho_ipad_custom_stations_v1`, `ikho_ipad_favorites_v1`, `ikho_ipad_view_mode_v1`).
 
 ---
 

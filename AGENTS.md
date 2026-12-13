@@ -29,9 +29,9 @@ Read [`docs/TECHNICAL.md`](./docs/TECHNICAL.md) before making architectural chan
      - NO `const`, `let`, arrow functions, template literals, spread syntax, `?.`, `??`, or `fetch()`.
      - NO Tailwind v4, `oklch()`, or CSS `gap` on Flexbox.
      - Audio `play()` MUST be triggered synchronously inside click/touch handlers for iOS 10 Safari.
-2. **Profile Isolation (`RadioProfile`)**:
-   - `SYSTEM_PROFILE_ID` (`'system'`) is read-only: never allow renaming, deleting, or mutating its `stationIds` or `favoriteIds`.
-   - `customStations` is global; `favoriteIds`, `cardViewMode`, `lastStationId`, and `filters` are scoped per custom profile.
+2. **Single-List Catalog (`DEFAULT_STATIONS` + `customStations`)**:
+   - `All` combines built-in `DEFAULT_STATIONS` and user-added `customStations`.
+   - `favoriteIds`, `cardViewMode`, `locale`, and `theme` are persisted globally in `localStorage`.
 3. **Internationalization (EN default + FR)**:
    - English (`'en'`) is the default locale.
    - Every new UI string must be added to both `en` and `fr` in `src/lib/i18n.ts` (and `I18N` in `src/app/ipad/route.ts` when applicable).

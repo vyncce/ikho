@@ -38,9 +38,8 @@ export function exportCatalogAndStatsToPDF(
     hour: '2-digit',
     minute: '2-digit',
   });
-  const customCount = stations.filter((s) => s.isCustom).length;
   doc.text(
-    `Export généré le ${generatedDate} • ${stations.length} stations (${customCount} personnalisées, ${favoriteIds.length} favoris)`,
+    `Export généré le ${generatedDate} • ${stations.length} stations (${favoriteIds.length} favoris)`,
     margin,
     26
   );
@@ -97,7 +96,7 @@ export function exportCatalogAndStatsToPDF(
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    const badgePrefix = `${isFav ? '[★] ' : ''}${station.isCustom ? '[CUSTOM] ' : ''}`;
+    const badgePrefix = isFav ? '[★] ' : '';
     doc.text(`${badgePrefix}${station.name}`, margin + 4, y + 2);
 
     // Metadata right side

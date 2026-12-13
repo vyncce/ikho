@@ -7,6 +7,9 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 
 ## [1.5.0] — 2026-12-13
 ### Added
+- **catalog** — Remove obsolete My Streams filter from /, /ipad, Analytics, and PDF export
+- **catalog** — Allow editing and deleting System stations on / and /ipad and add Reset to System button in Import/Export modal
+- **grid** — Add Recents filter button next to My Streams to list recently listened stations on / and /ipad
 - **catalog** — Add 9 missing stations (Ibiza Sonica channels, Radio X variants, France Bleu Provence, France Culture) to System Profile
 - **catalog** — Add Radio Manouche (radiomanouche.com) to System Profile default stations
 - **catalog** — Add DKFM Shoegaze Radio (decayfm.com) to System Profile default stations
@@ -23,6 +26,8 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **Technical Documentation & Agent Harness** — `docs/TECHNICAL.md`, `AGENTS.md`: Added architecture guide, iOS 10 ES5 invariants, verification checklist, and automated release-note workflow (`scripts/release-note.mjs`).
 
 ### Changed
+- **ui** — Set Minimal card view mode as default on / and /ipad
+- **catalog** — Remove multi-profile management across / and /ipad; use unified default playlist customizable via favorites and custom streams
 - **catalog** — Remove Ibiza Sonica stations from System Profile default stations
 - **header** — Move icon-only Import/Export button to the right of the search bar in top Header
 - **catalog** — Set custom favicon logoUrl for JSM Radio in default stations

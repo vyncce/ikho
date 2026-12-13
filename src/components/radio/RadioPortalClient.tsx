@@ -8,24 +8,21 @@ import { PlayerDock } from '@/components/player/PlayerDock';
 import { AddStationModal } from '@/components/radio/AddStationModal';
 import { DiscoverStations } from '@/components/radio/DiscoverStations';
 import { ImportExportModal } from '@/components/radio/ImportExportModal';
-import { ProfileBar } from '@/components/radio/ProfileBar';
 import { StationGrid } from '@/components/radio/StationGrid';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { getTranslations } from '@/lib/i18n';
 import {
   getAllStations,
-  getSystemProfile,
-  SYSTEM_PROFILE_ID,
   useRadioStore,
 } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 export function RadioPortalClient() {
+  const systemStations = useRadioStore((s) => s.systemStations);
   const customStations = useRadioStore((s) => s.customStations);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
-  const profiles = useRadioStore((s) => s.profiles);
-  const activeProfileId = useRadioStore((s) => s.activeProfileId);
+  const recentStationIds = useRadioStore((s) => s.recentStationIds);
   const currentStationId = useRadioStore((s) => s.currentStationId);
   const activeTab = useRadioStore((s) => s.activeTab);
   const filters = useRadioStore((s) => s.filters);
@@ -51,20 +48,9 @@ export function RadioPortalClient() {
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
 
-  const allStations = getAllStations(customStations);
-  const activeProfile =
-    activeProfileId === SYSTEM_PROFILE_ID
-      ? getSystemProfile()
-      : profiles.find((p) => p.id === activeProfileId) ?? getSystemProfile();
-  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
-  const profileStations = allStations.filter((s) =>
-    activeProfile.stationIds.includes(s.id)
-  );
-  const profileStationsCount = profileStations.length;
-  const profileCustomCount = isSystemProfile ? customStations.length : 0;
-  const profileFavoritesCount = profileStations.filter((s) =>
-    favoriteIds.includes(s.id)
-  ).length;
+  const allStations = getAllStations(customStations, systemStations);
+  const allStationIdSet = new Set(allStations.map((s) => s.id));
+  const recentsCount = recentStationIds.filter((id) => allStationIdSet.has(id)).length;
 
   // Aggregate total listened minutes per station
   const stationMinutesMap: Record<string, number> = {};
@@ -80,15 +66,10 @@ export function RadioPortalClient() {
   const query = filters.searchQuery.trim().toLowerCase();
   const filteredStations = allStations
     .filter((station) => {
-      if (isSystemProfile && filters.selectedOrigin === 'CUSTOM') {
-        if (!station.isCustom) return false;
-      } else if (!activeProfile.stationIds.includes(station.id)) {
+      if (filters.selectedOrigin === 'RECENTS' && !recentStationIds.includes(station.id)) {
         return false;
       }
       if (filters.selectedOrigin === 'FAVORITES' && !favoriteIds.includes(station.id)) {
-        return false;
-      }
-      if (filters.selectedOrigin === 'CUSTOM' && !station.isCustom) {
         return false;
       }
       if (
@@ -122,6 +103,9 @@ export function RadioPortalClient() {
       return true;
     })
     .sort((a, b) => {
+      if (filters.selectedOrigin === 'RECENTS') {
+        return recentStationIds.indexOf(a.id) - recentStationIds.indexOf(b.id);
+      }
       if (filters.sortBy === 'most-listened') {
         const minA = stationMinutesMap[a.id] ?? 0;
         const minB = stationMinutesMap[b.id] ?? 0;
@@ -163,7 +147,10 @@ export function RadioPortalClient() {
       {/* Ambient background glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-linear-to-b from-indigo-950/35 via-slate-950/60 to-transparent" />
 
-      <Header onOpenImportExportModal={() => setIsImportExportOpen(true)} />
+      <Header
+        onOpenAddModal={handleOpenCreateModal}
+        onOpenImportExportModal={() => setIsImportExportOpen(true)}
+      />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
         {/* Keyboard Shortcuts & Quick Status Banner */}
@@ -193,25 +180,12 @@ export function RadioPortalClient() {
           </div>
         </div>
 
-        {activeTab === 'profile' ? (
-          <div className="space-y-4">
-            <ProfileBar onOpenAddModal={handleOpenCreateModal} />
-            <StationGrid
-              stations={filteredStations}
-              allStationsCount={profileStationsCount}
-              customCount={profileCustomCount}
-              favoritesCount={profileFavoritesCount}
-              stationMinutesMap={stationMinutesMap}
-              onOpenAddModal={handleOpenCreateModal}
-              onEditStation={handleOpenEditModal}
-            />
-          </div>
-        ) : activeTab === 'stations' ? (
+        {activeTab === 'stations' ? (
           <StationGrid
             stations={filteredStations}
-            allStationsCount={profileStationsCount}
-            customCount={customStations.length}
+            allStationsCount={allStations.length}
             favoritesCount={favoriteIds.length}
+            recentsCount={recentsCount}
             stationMinutesMap={stationMinutesMap}
             onOpenAddModal={handleOpenCreateModal}
             onEditStation={handleOpenEditModal}

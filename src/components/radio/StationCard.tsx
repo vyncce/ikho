@@ -2,15 +2,12 @@
 
 import { useState } from 'react';
 import {
-  Check,
   ExternalLink,
   Heart,
-  ListPlus,
   Loader2,
   Pause,
   Pencil,
   Play,
-  Plus,
   Radio,
   Trash2,
 } from 'lucide-react';
@@ -49,24 +46,12 @@ export function StationCard({
   const isPlaying = isCurrent && playbackStatus === 'playing';
   const isLoading = isCurrent && playbackStatus === 'loading';
 
-  const profiles = useRadioStore((s) => s.profiles);
   const locale = useRadioStore((s) => s.locale);
-  const toggleStationInProfile = useRadioStore((s) => s.toggleStationInProfile);
-  const createProfile = useRadioStore((s) => s.createProfile);
   const t = getTranslations(locale);
 
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [quickProfileName, setQuickProfileName] = useState('');
   const [faviconFailed, setFaviconFailed] = useState(false);
 
   const faviconUrl = faviconFailed ? null : getStationFaviconUrl(station);
-
-  const handleQuickCreateProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!quickProfileName.trim()) return;
-    createProfile(quickProfileName.trim(), [station.id]);
-    setQuickProfileName('');
-  };
 
   if (viewMode === 'minimal') {
     return (
@@ -288,39 +273,26 @@ export function StationCard({
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
-            {station.isCustom && onEdit && (
+            {onEdit && (
               <button
                 type="button"
                 onClick={() => onEdit(station)}
-                title="Modifier ce flux personnalisé"
+                title={t.common.edit}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors cursor-pointer"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
             )}
-            {station.isCustom && onDelete && (
+            {onDelete && (
               <button
                 type="button"
                 onClick={() => onDelete(station.id)}
-                title="Supprimer ce flux personnalisé"
+                title={t.common.delete}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition-colors cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-              title="Ajouter ou retirer d'un profil"
-              aria-label="Gérer les profils de cette station"
-              className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-                isProfileMenuOpen
-                  ? 'bg-indigo-600/20 text-indigo-300'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-              }`}
-            >
-              <ListPlus className="h-4 w-4" />
-            </button>
             <button
               type="button"
               onClick={() => onToggleFavorite(station.id)}
@@ -341,64 +313,6 @@ export function StationCard({
           </div>
         </div>
       </div>
-
-      {/* Inline Profile Assignment Menu */}
-      {isProfileMenuOpen && (
-        <div className="mt-3 rounded-xl border border-indigo-500/40 bg-slate-950/95 p-3 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-indigo-300">
-            <span>{t.profile.addToProfile}</span>
-            <button
-              type="button"
-              onClick={() => setIsProfileMenuOpen(false)}
-              className="text-slate-400 hover:text-white cursor-pointer"
-            >
-              {t.common.close}
-            </button>
-          </div>
-          {profiles.length === 0 ? (
-            <p className="text-[11px] text-slate-500">
-              {t.profile.noCustomProfiles}
-            </p>
-          ) : (
-            <div className="max-h-32 space-y-1 overflow-y-auto">
-              {profiles.map((prof) => {
-                const isInProfile = prof.stationIds.includes(station.id);
-                return (
-                  <button
-                    key={prof.id}
-                    type="button"
-                    onClick={() => toggleStationInProfile(prof.id, station.id)}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
-                      isInProfile
-                        ? 'bg-indigo-600/25 text-indigo-200 border border-indigo-500/40'
-                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                    }`}
-                  >
-                    <span className="truncate">{prof.name}</span>
-                    {isInProfile && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <form onSubmit={handleQuickCreateProfile} className="flex items-center gap-1.5 pt-1">
-            <input
-              type="text"
-              value={quickProfileName}
-              onChange={(e) => setQuickProfileName(e.target.value)}
-              placeholder={t.profile.newProfileInlinePlaceholder}
-              className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 cursor-pointer"
-            >
-              <Plus className="h-3 w-3" />
-              <span>{t.common.create}</span>
-            </button>
-          </form>
-        </div>
-      )}
     </article>
   );
 }

@@ -13,11 +13,7 @@ import {
 import type { DiscoverStationResult } from '@/app/api/discover/route';
 import { getTranslations } from '@/lib/i18n';
 import { getStationFaviconUrl } from '@/lib/station-favicon';
-import {
-  getSystemProfile,
-  SYSTEM_PROFILE_ID,
-  useRadioStore,
-} from '@/store/useRadioStore';
+import { useRadioStore } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface DiscoverStationsProps {
@@ -49,10 +45,8 @@ const COUNTRY_OPTIONS = [
 
 export function DiscoverStations({ allStations }: DiscoverStationsProps) {
   const addCustomStation = useRadioStore((s) => s.addCustomStation);
+  const deleteCustomStation = useRadioStore((s) => s.deleteCustomStation);
   const selectStation = useRadioStore((s) => s.selectStation);
-  const activeProfileId = useRadioStore((s) => s.activeProfileId);
-  const toggleStationInProfile = useRadioStore((s) => s.toggleStationInProfile);
-  const profiles = useRadioStore((s) => s.profiles);
   const locale = useRadioStore((s) => s.locale);
   const t = getTranslations(locale);
 
@@ -68,12 +62,6 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
   for (const s of allStations) {
     existingByUrl.set(s.streamUrl.trim().toLowerCase(), s);
   }
-
-  const activeProfile =
-    activeProfileId === SYSTEM_PROFILE_ID
-      ? getSystemProfile()
-      : profiles.find((p) => p.id === activeProfileId) ?? getSystemProfile();
-  const activeProfileStationIds = new Set(activeProfile.stationIds);
 
   const runSearch = async (overrideTag?: string) => {
     const activeTag = overrideTag !== undefined ? overrideTag : tag;
@@ -110,11 +98,11 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleToggleStationInActiveProfile = (item: DiscoverStationResult) => {
+  const handleToggleStation = (item: DiscoverStationResult) => {
     const existing = existingByUrl.get(item.streamUrl.trim().toLowerCase());
     if (existing) {
-      if (activeProfileId !== SYSTEM_PROFILE_ID) {
-        toggleStationInProfile(activeProfileId, existing.id);
+      if (existing.isCustom) {
+        deleteCustomStation(existing.id);
       }
       return;
     }
@@ -125,12 +113,6 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
   const handleAddStation = (item: DiscoverStationResult, playNow: boolean) => {
     const existing = existingByUrl.get(item.streamUrl.trim().toLowerCase());
     if (existing) {
-      if (
-        activeProfileId !== SYSTEM_PROFILE_ID &&
-        !activeProfileStationIds.has(existing.id)
-      ) {
-        toggleStationInProfile(activeProfileId, existing.id);
-      }
       if (playNow) selectStation(existing.id);
       return;
     }
@@ -149,13 +131,6 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
       accentColor: item.accentColor,
       description: item.description,
     });
-
-    if (
-      activeProfileId !== SYSTEM_PROFILE_ID &&
-      profiles.some((p) => p.id === activeProfileId)
-    ) {
-      toggleStationInProfile(activeProfileId, created.id);
-    }
 
     if (playNow) {
       selectStation(created.id);
@@ -283,12 +258,7 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
             const existing = existingByUrl.get(
               item.streamUrl.trim().toLowerCase()
             );
-            const alreadyAdded = Boolean(
-              existing &&
-                (activeProfileId === SYSTEM_PROFILE_ID
-                  ? activeProfileStationIds.has(existing.id) || existing.isCustom
-                  : activeProfileStationIds.has(existing.id))
-            );
+            const alreadyAdded = Boolean(existing);
             const faviconUrl = getStationFaviconUrl(item);
 
             return (
@@ -356,26 +326,26 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
 
                 <div className="flex shrink-0 items-center gap-2">
                   {alreadyAdded ? (
-                    activeProfileId === SYSTEM_PROFILE_ID ? (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
-                        <Check className="h-3.5 w-3.5" />
-                        <span>{t.common.added}</span>
-                      </span>
-                    ) : (
+                    existing?.isCustom ? (
                       <button
                         type="button"
-                        onClick={() => handleToggleStationInActiveProfile(item)}
+                        onClick={() => handleToggleStation(item)}
                         title={t.common.delete}
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300 transition-colors cursor-pointer"
                       >
                         <Check className="h-3.5 w-3.5" />
                         <span>{t.common.added}</span>
                       </button>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t.common.added}</span>
+                      </span>
                     )
                   ) : (
                     <button
                       type="button"
-                      onClick={() => handleToggleStationInActiveProfile(item)}
+                      onClick={() => handleToggleStation(item)}
                       className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/30 transition-colors cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />

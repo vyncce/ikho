@@ -961,18 +961,6 @@ export async function GET(): Promise<Response> {
 
     <!-- Catalog & Filters -->
     <div class="catalog-section">
-      <div class="playlists-bar">
-        <div class="pl-header">
-          <span id="profileHeading" class="pl-heading">PROFILE</span>
-          <div class="pl-actions">
-            <button id="renamePlBtn" type="button" class="btn pl-btn-sm" style="display:none;">Rename</button>
-            <button id="deletePlBtn" type="button" class="btn btn-danger pl-btn-sm" style="display:none;">Delete</button>
-            <button id="newPlBtn" type="button" class="btn btn-primary pl-btn-sm">+ New</button>
-          </div>
-        </div>
-        <div id="playlistPills" class="pl-pills"></div>
-      </div>
-
       <div class="filters-bar">
         <div class="filter-row">
           <input id="searchInput" type="search" class="search-input" placeholder="Search a radio, genre, country..." />
@@ -984,7 +972,7 @@ export async function GET(): Promise<Response> {
         <div class="tabs-row">
           <button type="button" class="tab-btn tab-btn-active" data-origin="ALL"><span id="tabAllLabel">All</span> (<span id="countAll">0</span>)</button>
           <button type="button" class="tab-btn" data-origin="FAVORITES"><span id="tabFavLabel">Fav</span> (<span id="countFav">0</span>)</button>
-          <button id="tabCustomBtn" type="button" class="tab-btn" data-origin="CUSTOM"><span id="tabCustomLabel">My radios</span> (<span id="countCustom">0</span>)</button>
+          <button id="tabRecentsBtn" type="button" class="tab-btn" data-origin="RECENTS"><span id="tabRecentsLabel">Recents</span> (<span id="countRecents">0</span>)</button>
         </div>
       </div>
 
@@ -993,6 +981,9 @@ export async function GET(): Promise<Response> {
 
     <div id="footerBar" class="footer-bar">
       Lightweight version compatible with iOS 10.3.4 (iPad 4) &bull; <a href="/?modern=1">Open modern version</a>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <button id="resetSystemBtn" type="button" class="btn" style="font-size:12px;padding:6px 12px;">Reset to System radios</button>
     </div>
   </div>
 
@@ -1069,45 +1060,6 @@ export async function GET(): Promise<Response> {
     </div>
   </div>
 
-  <!-- Profile Name Modal (Create / Rename) -->
-  <div id="playlistNameModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 id="plNameModalTitle" class="modal-title">Nouveau profil</h2>
-        <button id="closePlNameModalBtn" type="button" class="btn">Fermer</button>
-      </div>
-      <form id="playlistNameForm">
-        <input id="editPlaylistId" type="hidden" value="" />
-        <div class="form-group">
-          <label class="form-label" for="playlistNameInput">Nom du profil *</label>
-          <input id="playlistNameInput" type="text" class="form-control" required placeholder="Ex: Salon, Bureau, Matin..." />
-        </div>
-        <div class="modal-footer">
-          <span></span>
-          <div>
-            <button id="cancelPlNameModalBtn" type="button" class="btn">Annuler</button>
-            <button type="submit" class="btn btn-primary ml-8">Enregistrer</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Assign Station to Profiles Modal -->
-  <div id="playlistAssignModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 id="assignModalTitle" class="modal-title">Profils de la station</h2>
-        <button id="closeAssignModalBtn" type="button" class="btn">Fermer</button>
-      </div>
-      <div id="assignListContainer"></div>
-      <form id="quickCreatePlForm" style="margin-top:12px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;">
-        <input id="quickPlInput" type="text" class="form-control" placeholder="Créer un nouveau profil..." style="margin-right:8px;" />
-        <button type="submit" class="btn btn-primary">Créer</button>
-      </form>
-    </div>
-  </div>
-
   <!-- Discover Modal (Radio Browser) -->
   <div id="discoverModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:720px;">
@@ -1147,13 +1099,14 @@ export async function GET(): Promise<Response> {
       var DEFAULT_STATIONS = ${stationsJson};
       var CATEGORIES = ${categoriesJson};
 
+      var STORAGE_SYSTEM_KEY = 'ikho_ipad_system_stations_v1';
       var STORAGE_CUSTOM_KEY = 'ikho_ipad_custom_stations_v1';
-      var STORAGE_PROFILES_KEY = 'ikho_ipad_profiles_v1';
-      var STORAGE_ACTIVE_PROF_KEY = 'ikho_ipad_active_profile_v1';
-      var STORAGE_SYSTEM_FAVS_KEY = 'ikho_ipad_system_favs_v1';
+      var STORAGE_FAVS_KEY = 'ikho_ipad_favorites_v1';
+      var STORAGE_RECENTS_KEY = 'ikho_ipad_recents_v1';
+      var STORAGE_LAST_KEY = 'ikho_ipad_last_station_v1';
+      var STORAGE_VIEW_KEY = 'ikho_ipad_view_mode_v1';
       var STORAGE_LOCALE_KEY = 'ikho_ipad_locale_v1';
       var STORAGE_THEME_KEY = 'ikho_ipad_theme_v1';
-      var SYSTEM_PROFILE_ID = 'system';
       var DEFAULT_SYSTEM_FAVS = ['radio-meuh', 'radio-nova'];
 
       var I18N = {
@@ -1174,7 +1127,7 @@ export async function GET(): Promise<Response> {
           viewMin: 'View: Minimal',
           tabAll: 'All',
           tabFav: 'Fav',
-          tabCustom: 'My radios',
+          tabRecents: 'Recents',
           footerHtml: 'Lightweight version compatible with iOS 10.3.4 (iPad 4) &bull; <a href="/?modern=1">Open modern version</a>',
           chooseStation: 'Choose a station',
           tapToPlay: 'Tap a radio below to start listening.',
@@ -1207,7 +1160,7 @@ export async function GET(): Promise<Response> {
           viewMin: 'Vue : Minimaliste',
           tabAll: 'Toutes',
           tabFav: 'Fav',
-          tabCustom: 'Mes radios',
+          tabRecents: 'Récents',
           footerHtml: 'Version allégée compatible iOS 10.3.4 (iPad 4) &bull; <a href="/?modern=1">Ouvrir la version moderne</a>',
           chooseStation: 'Choisissez une station',
           tapToPlay: 'Touchez une radio ci-dessous pour démarrer l\\'écoute.',
@@ -1228,19 +1181,18 @@ export async function GET(): Promise<Response> {
       var state = {
         locale: 'en',
         theme: 'dark',
+        systemStations: [],
         customStations: [],
         favoriteIds: DEFAULT_SYSTEM_FAVS.slice(0),
-        profiles: [],
-        activeProfileId: SYSTEM_PROFILE_ID,
-        viewMode: 'standard', // standard | minimal
+        recentStationIds: [],
+        viewMode: 'minimal', // standard | minimal
         currentStationId: null,
         playbackStatus: 'idle', // idle | loading | playing | paused | error
         errorMessage: '',
         originFilter: 'ALL',
         categoryFilter: 'ALL',
         searchQuery: '',
-        kioskMode: false,
-        assigningStationId: null
+        kioskMode: false
       };
 
       function tr(key) {
@@ -1303,8 +1255,8 @@ export async function GET(): Promise<Response> {
         for (i = 0; i < state.customStations.length; i++) {
           list.push(state.customStations[i]);
         }
-        for (i = 0; i < DEFAULT_STATIONS.length; i++) {
-          list.push(DEFAULT_STATIONS[i]);
+        for (i = 0; i < state.systemStations.length; i++) {
+          list.push(state.systemStations[i]);
         }
         return list;
       }
@@ -1322,98 +1274,26 @@ export async function GET(): Promise<Response> {
         return indexOfArray(state.favoriteIds, id) !== -1;
       }
 
-      function getSystemProfile() {
-        var ids = [];
-        for (var i = 0; i < DEFAULT_STATIONS.length; i++) {
-          ids.push(DEFAULT_STATIONS[i].id);
-        }
-        return {
-          id: SYSTEM_PROFILE_ID,
-          name: tr('systemProfile'),
-          stationIds: ids,
-          favoriteIds: readStorage(STORAGE_SYSTEM_FAVS_KEY, DEFAULT_SYSTEM_FAVS.slice(0)),
-          viewMode: 'standard',
-          lastStationId: DEFAULT_STATIONS[0] ? DEFAULT_STATIONS[0].id : null,
-          originFilter: 'ALL',
-          categoryFilter: 'ALL',
-          isSystem: true
-        };
-      }
-
-      function getActiveProfile() {
-        if (state.activeProfileId === SYSTEM_PROFILE_ID) {
-          return getSystemProfile();
-        }
-        for (var i = 0; i < state.profiles.length; i++) {
-          if (state.profiles[i].id === state.activeProfileId) {
-            return state.profiles[i];
-          }
-        }
-        return getSystemProfile();
-      }
-
-      function syncActiveProfileContext() {
-        if (state.activeProfileId === SYSTEM_PROFILE_ID) return;
-        for (var i = 0; i < state.profiles.length; i++) {
-          if (state.profiles[i].id === state.activeProfileId) {
-            state.profiles[i].favoriteIds = state.favoriteIds.slice(0);
-            state.profiles[i].viewMode = state.viewMode;
-            state.profiles[i].lastStationId = state.currentStationId;
-            state.profiles[i].originFilter = state.originFilter;
-            state.profiles[i].categoryFilter = state.categoryFilter;
-            break;
-          }
-        }
-        writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-      }
-
-      function switchProfile(profileId) {
-        state.activeProfileId = profileId || SYSTEM_PROFILE_ID;
-        var prof = getActiveProfile();
-        state.activeProfileId = prof.id;
-        state.favoriteIds = (prof.favoriteIds || []).slice(0);
-        state.viewMode = prof.viewMode === 'minimal' ? 'minimal' : 'standard';
-        state.originFilter = prof.originFilter || 'ALL';
-        if (!prof.isSystem && state.originFilter === 'CUSTOM') {
-          state.originFilter = 'ALL';
-        }
-        state.categoryFilter = prof.categoryFilter || 'ALL';
-        if (prof.lastStationId && findStationById(prof.lastStationId)) {
-          state.currentStationId = prof.lastStationId;
-        } else if (prof.stationIds && prof.stationIds.length > 0) {
-          state.currentStationId = prof.stationIds[0];
-        }
-        writeStorage(STORAGE_ACTIVE_PROF_KEY, state.activeProfileId);
-
-        document.getElementById('tabCustomBtn').style.display = prof.isSystem ? 'inline-block' : 'none';
-        document.getElementById('categorySelect').value = state.categoryFilter;
-        var tabButtons = document.querySelectorAll('.tab-btn[data-origin]');
-        for (var j = 0; j < tabButtons.length; j++) {
-          var orig = tabButtons[j].getAttribute('data-origin');
-          tabButtons[j].className = orig === state.originFilter ? 'tab-btn tab-btn-active' : 'tab-btn';
-        }
-
-        renderCounts();
-        renderProfilesBar();
-        renderViewModeBtn();
-        renderPlayer();
-        renderGrid();
-      }
-
       function getFilteredStations() {
         var all = getAllStations();
-        var activeProf = getActiveProfile();
         var q = (state.searchQuery || '').toLowerCase();
         var result = [];
+        if (state.originFilter === 'RECENTS') {
+          for (var r = 0; r < state.recentStationIds.length; r++) {
+            var recStation = findStationById(state.recentStationIds[r]);
+            if (!recStation) continue;
+            if (state.categoryFilter !== 'ALL' && recStation.category !== state.categoryFilter) continue;
+            if (q) {
+              var rhay = (recStation.name + ' ' + recStation.category + ' ' + recStation.country + ' ' + (recStation.description || '')).toLowerCase();
+              if (rhay.indexOf(q) === -1) continue;
+            }
+            result.push(recStation);
+          }
+          return result;
+        }
         for (var i = 0; i < all.length; i++) {
           var s = all[i];
-          if (activeProf.isSystem && state.originFilter === 'CUSTOM') {
-            if (!s.isCustom) continue;
-          } else if (indexOfArray(activeProf.stationIds, s.id) === -1) {
-            continue;
-          }
           if (state.originFilter === 'FAVORITES' && !isFavorite(s.id)) continue;
-          if (state.originFilter === 'CUSTOM' && !s.isCustom) continue;
           if (state.categoryFilter !== 'ALL' && s.category !== state.categoryFilter) continue;
           if (q) {
             var hay = (s.name + ' ' + s.category + ' ' + s.country + ' ' + (s.description || '')).toLowerCase();
@@ -1424,11 +1304,26 @@ export async function GET(): Promise<Response> {
         return result;
       }
 
+      function pushRecentStation(id) {
+        if (!id) return;
+        var next = [id];
+        for (var i = 0; i < state.recentStationIds.length; i++) {
+          if (state.recentStationIds[i] !== id) {
+            next.push(state.recentStationIds[i]);
+          }
+          if (next.length >= 20) break;
+        }
+        state.recentStationIds = next;
+        writeStorage(STORAGE_RECENTS_KEY, state.recentStationIds);
+      }
+
       // Synchronous play trigger inside user gesture (critical for iOS 10 Safari)
       function playStation(station) {
         if (!station) return;
         state.currentStationId = station.id;
-        syncActiveProfileContext();
+        pushRecentStation(station.id);
+        writeStorage(STORAGE_LAST_KEY, station.id);
+        renderCounts();
 
         if (station.codec === 'ogg') {
           audio.pause();
@@ -1529,11 +1424,7 @@ export async function GET(): Promise<Response> {
         } else {
           state.favoriteIds.splice(idx, 1);
         }
-        if (state.activeProfileId === SYSTEM_PROFILE_ID) {
-          writeStorage(STORAGE_SYSTEM_FAVS_KEY, state.favoriteIds);
-        } else {
-          syncActiveProfileContext();
-        }
+        writeStorage(STORAGE_FAVS_KEY, state.favoriteIds);
         renderCounts();
         renderPlayer();
         renderGrid();
@@ -1650,55 +1541,14 @@ export async function GET(): Promise<Response> {
       }
 
       function renderCounts() {
-        var activeProf = getActiveProfile();
         var all = getAllStations();
-        var profileCount = 0;
-        var profileFavCount = 0;
-        var profileCustomCount = 0;
-        for (var i = 0; i < all.length; i++) {
-          var st = all[i];
-          if (indexOfArray(activeProf.stationIds, st.id) !== -1) {
-            profileCount++;
-            if (isFavorite(st.id)) profileFavCount++;
-          }
-          if (st.isCustom) profileCustomCount++;
+        var recCount = 0;
+        for (var i = 0; i < state.recentStationIds.length; i++) {
+          if (findStationById(state.recentStationIds[i])) recCount++;
         }
-        document.getElementById('countAll').textContent = String(profileCount);
-        document.getElementById('countFav').textContent = String(profileFavCount);
-        document.getElementById('countCustom').textContent = String(activeProf.isSystem ? profileCustomCount : 0);
-      }
-
-      function renderProfilesBar() {
-        var container = document.getElementById('playlistPills');
-        var renameBtn = document.getElementById('renamePlBtn');
-        var deleteBtn = document.getElementById('deletePlBtn');
-        var sysProf = getSystemProfile();
-        var list = [sysProf];
-        var i;
-        for (i = 0; i < state.profiles.length; i++) {
-          list.push(state.profiles[i]);
-        }
-
-        var activeProf = getActiveProfile();
-        if (activeProf.isSystem) {
-          renameBtn.style.display = 'none';
-          deleteBtn.style.display = 'none';
-        } else {
-          renameBtn.style.display = 'inline-block';
-          deleteBtn.style.display = 'inline-block';
-        }
-
-        var html = '';
-        for (i = 0; i < list.length; i++) {
-          var prof = list[i];
-          var isActive = prof.id === activeProf.id;
-          var cls = isActive ? 'tab-btn tab-btn-active' : 'tab-btn';
-          var prefix = prof.isSystem ? '&#128274; ' : '';
-          html += '<button type="button" class="' + cls + '" data-pl-id="' + escapeHtml(prof.id) + '">' +
-            prefix + escapeHtml(prof.name) + ' (' + String(prof.stationIds.length) + ')' +
-          '</button>';
-        }
-        container.innerHTML = html;
+        document.getElementById('countAll').textContent = String(all.length);
+        document.getElementById('countFav').textContent = String(state.favoriteIds.length);
+        document.getElementById('countRecents').textContent = String(recCount);
       }
 
       function trimStr(str) {
@@ -1749,19 +1599,15 @@ export async function GET(): Promise<Response> {
         document.getElementById('openDiscoverBtn').textContent = tr('discover');
         document.getElementById('openAddBtn').textContent = tr('add');
         document.getElementById('iosHint').textContent = tr('iosHint');
-        document.getElementById('profileHeading').textContent = tr('profileHeading');
-        document.getElementById('renamePlBtn').textContent = tr('rename');
-        document.getElementById('deletePlBtn').textContent = tr('del');
-        document.getElementById('newPlBtn').textContent = tr('newProfile');
         document.getElementById('searchInput').placeholder = tr('searchPlaceholder');
         document.getElementById('allCategoriesOpt').textContent = tr('allCategories');
         document.getElementById('tabAllLabel').textContent = tr('tabAll');
         document.getElementById('tabFavLabel').textContent = tr('tabFav');
-        document.getElementById('tabCustomLabel').textContent = tr('tabCustom');
+        document.getElementById('tabRecentsLabel').textContent = tr('tabRecents');
         document.getElementById('footerBar').innerHTML = tr('footerHtml');
+        document.getElementById('resetSystemBtn').textContent = state.locale === 'fr' ? 'Réinitialiser avec les radios System' : 'Reset to System radios';
         updateClock();
         renderViewModeBtn();
-        renderProfilesBar();
         renderPlayer();
         renderGrid();
         applyTheme();
@@ -1823,14 +1669,13 @@ export async function GET(): Promise<Response> {
                       '<div class="card-title-line">' +
                         '<h3 class="card-title">' + escapeHtml(s.name) + '</h3>' +
                         liveBadge +
-                        '<span class="card-meta">' + escapeHtml(s.category) + ' &bull; ' + escapeHtml(s.country) + ' &bull; ' + escapeHtml((s.codec || 'stream').toUpperCase()) + (s.isCustom ? ' &bull; Perso' : '') + '</span>' +
+                        '<span class="card-meta">' + escapeHtml(s.category) + ' &bull; ' + escapeHtml(s.country) + ' &bull; ' + escapeHtml((s.codec || 'stream').toUpperCase()) + '</span>' +
                       '</div>' +
                       '<p class="card-desc">' + escapeHtml(s.description || 'Flux radio en direct.') + '</p>' +
                     '</div>' +
                   '</div>' +
                   '<div class="card-right-actions">' +
-                    (s.isCustom ? '<button type="button" class="icon-btn" data-action="edit" data-id="' + escapeHtml(s.id) + '">' + escapeHtml(tr('editBtn')) + '</button>' : '') +
-                    '<button type="button" class="icon-btn" data-action="playlist" data-id="' + escapeHtml(s.id) + '">' + escapeHtml(tr('assignBtn')) + '</button>' +
+                    '<button type="button" class="icon-btn" data-action="edit" data-id="' + escapeHtml(s.id) + '">' + escapeHtml(tr('editBtn')) + '</button>' +
                     '<button type="button" class="' + favClass + '" data-action="fav" data-id="' + escapeHtml(s.id) + '">&#9733;</button>' +
                   '</div>' +
                 '</div>' +
@@ -1973,198 +1818,17 @@ export async function GET(): Promise<Response> {
               toggleFavorite(id);
             } else if (action === 'edit' && station) {
               openModal(station);
-            } else if (action === 'playlist' && station) {
-              openAssignModal(station);
             }
             return;
           }
           target = target.parentNode;
         }
       });
-
-      // Playlist bar & modals logic
-      function openPlaylistNameModal(plToEdit) {
-        var modal = document.getElementById('playlistNameModal');
-        var title = document.getElementById('plNameModalTitle');
-        if (plToEdit) {
-          title.textContent = 'Renommer le profil';
-          document.getElementById('editPlaylistId').value = plToEdit.id;
-          document.getElementById('playlistNameInput').value = plToEdit.name;
-        } else {
-          title.textContent = 'Nouveau profil';
-          document.getElementById('editPlaylistId').value = '';
-          document.getElementById('playlistNameInput').value = '';
-        }
-        modal.style.display = 'block';
-      }
-
-      function closePlaylistNameModal() {
-        document.getElementById('playlistNameModal').style.display = 'none';
-      }
-
-      function renderAssignModalList() {
-        var container = document.getElementById('assignListContainer');
-        var stationId = state.assigningStationId;
-        if (!stationId) return;
-        if (state.profiles.length === 0) {
-          container.innerHTML = '<p style="color:#94a3b8;font-size:14px;">Aucun profil personnalisé. Créez-en un ci-dessous :</p>';
-          return;
-        }
-        var html = '';
-        for (var i = 0; i < state.profiles.length; i++) {
-          var prof = state.profiles[i];
-          var isIn = indexOfArray(prof.stationIds, stationId) !== -1;
-          var cls = isIn ? 'pl-assign-item pl-assign-item-on' : 'pl-assign-item';
-          html += '<button type="button" class="' + cls + '" data-assign-pl="' + escapeHtml(prof.id) + '">' +
-            '<span>' + escapeHtml(prof.name) + ' (' + String(prof.stationIds.length) + ')</span>' +
-            '<span>' + (isIn ? '&#10003;' : '+') + '</span>' +
-          '</button>';
-        }
-        container.innerHTML = html;
-      }
-
-      function openAssignModal(station) {
-        state.assigningStationId = station.id;
-        document.getElementById('assignModalTitle').textContent = 'Profils : ' + station.name;
-        document.getElementById('quickPlInput').value = '';
-        renderAssignModalList();
-        document.getElementById('playlistAssignModal').style.display = 'block';
-      }
-
-      function closeAssignModal() {
-        state.assigningStationId = null;
-        document.getElementById('playlistAssignModal').style.display = 'none';
-      }
 
       document.getElementById('viewModeBtn').addEventListener('click', function () {
         state.viewMode = state.viewMode === 'minimal' ? 'standard' : 'minimal';
-        syncActiveProfileContext();
+        writeStorage(STORAGE_VIEW_KEY, state.viewMode);
         renderViewModeBtn();
-        renderGrid();
-      });
-
-      document.getElementById('playlistPills').addEventListener('click', function (e) {
-        var target = e.target;
-        while (target && target !== this) {
-          if (target.getAttribute && target.getAttribute('data-pl-id')) {
-            switchProfile(target.getAttribute('data-pl-id'));
-            return;
-          }
-          target = target.parentNode;
-        }
-      });
-
-      document.getElementById('newPlBtn').addEventListener('click', function () {
-        openPlaylistNameModal(null);
-      });
-
-      document.getElementById('renamePlBtn').addEventListener('click', function () {
-        var activeProf = getActiveProfile();
-        if (!activeProf.isSystem) openPlaylistNameModal(activeProf);
-      });
-
-      document.getElementById('deletePlBtn').addEventListener('click', function () {
-        var activeProf = getActiveProfile();
-        if (activeProf.isSystem) return;
-        var next = [];
-        for (var i = 0; i < state.profiles.length; i++) {
-          if (state.profiles[i].id !== activeProf.id) next.push(state.profiles[i]);
-        }
-        state.profiles = next;
-        writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-        switchProfile(SYSTEM_PROFILE_ID);
-      });
-
-      document.getElementById('closePlNameModalBtn').addEventListener('click', closePlaylistNameModal);
-      document.getElementById('cancelPlNameModalBtn').addEventListener('click', closePlaylistNameModal);
-
-      document.getElementById('playlistNameForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var editId = document.getElementById('editPlaylistId').value;
-        var name = trimStr(document.getElementById('playlistNameInput').value);
-        if (!name) return;
-
-        if (editId) {
-          for (var i = 0; i < state.profiles.length; i++) {
-            if (state.profiles[i].id === editId) {
-              state.profiles[i].name = name;
-              break;
-            }
-          }
-          writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-          closePlaylistNameModal();
-          renderProfilesBar();
-          renderGrid();
-        } else {
-          var newProf = {
-            id: 'prof-' + String(new Date().getTime()),
-            name: name,
-            stationIds: [],
-            favoriteIds: [],
-            viewMode: 'standard',
-            lastStationId: null,
-            originFilter: 'ALL',
-            categoryFilter: 'ALL',
-            isSystem: false
-          };
-          state.profiles.push(newProf);
-          writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-          closePlaylistNameModal();
-          switchProfile(newProf.id);
-        }
-      });
-
-      document.getElementById('closeAssignModalBtn').addEventListener('click', closeAssignModal);
-
-      document.getElementById('assignListContainer').addEventListener('click', function (e) {
-        var target = e.target;
-        while (target && target !== this) {
-          if (target.getAttribute && target.getAttribute('data-assign-pl')) {
-            var profId = target.getAttribute('data-assign-pl');
-            var stationId = state.assigningStationId;
-            if (!stationId) return;
-            for (var i = 0; i < state.profiles.length; i++) {
-              if (state.profiles[i].id === profId) {
-                var idx = indexOfArray(state.profiles[i].stationIds, stationId);
-                if (idx === -1) {
-                  state.profiles[i].stationIds.push(stationId);
-                } else {
-                  state.profiles[i].stationIds.splice(idx, 1);
-                }
-                break;
-              }
-            }
-            writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-            renderAssignModalList();
-            renderCounts();
-            renderProfilesBar();
-            renderGrid();
-            return;
-          }
-          target = target.parentNode;
-        }
-      });
-
-      document.getElementById('quickCreatePlForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var name = trimStr(document.getElementById('quickPlInput').value);
-        if (!name || !state.assigningStationId) return;
-        var newProf = {
-          id: 'prof-' + String(new Date().getTime()),
-          name: name,
-          stationIds: [state.assigningStationId],
-          favoriteIds: [],
-          viewMode: 'standard',
-          lastStationId: state.assigningStationId,
-          originFilter: 'ALL',
-          categoryFilter: 'ALL',
-          isSystem: false
-        };
-        state.profiles.push(newProf);
-        writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-        document.getElementById('quickPlInput').value = '';
-        renderAssignModalList();
-        renderProfilesBar();
         renderGrid();
       });
 
@@ -2175,7 +1839,6 @@ export async function GET(): Promise<Response> {
 
       document.getElementById('categorySelect').addEventListener('change', function () {
         state.categoryFilter = this.value;
-        syncActiveProfileContext();
         renderGrid();
       });
 
@@ -2186,10 +1849,24 @@ export async function GET(): Promise<Response> {
           for (var j = 0; j < tabButtons.length; j++) {
             tabButtons[j].className = tabButtons[j] === this ? 'tab-btn tab-btn-active' : 'tab-btn';
           }
-          syncActiveProfileContext();
           renderGrid();
         });
       }
+
+      document.getElementById('resetSystemBtn').addEventListener('click', function () {
+        state.systemStations = DEFAULT_STATIONS.slice(0);
+        state.customStations = [];
+        state.favoriteIds = DEFAULT_SYSTEM_FAVS.slice(0);
+        state.recentStationIds = [];
+        state.currentStationId = DEFAULT_STATIONS[0] ? DEFAULT_STATIONS[0].id : null;
+        writeStorage(STORAGE_SYSTEM_KEY, state.systemStations);
+        writeStorage(STORAGE_CUSTOM_KEY, state.customStations);
+        writeStorage(STORAGE_FAVS_KEY, state.favoriteIds);
+        writeStorage(STORAGE_RECENTS_KEY, state.recentStationIds);
+        renderCounts();
+        renderPlayer();
+        renderGrid();
+      });
 
       document.getElementById('openAddBtn').addEventListener('click', function () { openModal(null); });
       document.getElementById('closeModalBtn').addEventListener('click', closeModal);
@@ -2206,33 +1883,22 @@ export async function GET(): Promise<Response> {
         return null;
       }
 
-      function isUrlInActiveProfile(url) {
-        var existing = isUrlAlreadyInCatalog(url);
-        if (!existing) return false;
-        var activeProf = getActiveProfile();
-        if (activeProf.isSystem) {
-          return indexOfArray(activeProf.stationIds, existing.id) !== -1 || Boolean(existing.isCustom);
-        }
-        return indexOfArray(activeProf.stationIds, existing.id) !== -1;
-      }
-
       function renderDiscoverResults() {
         var container = document.getElementById('discoverResults');
         if (discoverItems.length === 0) {
           container.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:14px;">Aucun résultat compatible iOS 10.</div>';
           return;
         }
-        var activeProf = getActiveProfile();
         var html = '';
         for (var i = 0; i < discoverItems.length; i++) {
           var item = discoverItems[i];
-          var alreadyInProfile = isUrlInActiveProfile(item.streamUrl);
+          var existing = isUrlAlreadyInCatalog(item.streamUrl);
           var actionBtnHtml = '';
-          if (alreadyInProfile) {
-            if (activeProf.isSystem) {
-              actionBtnHtml = '<span style="margin-left:8px;font-size:12px;color:#34d399;font-weight:600;">&#10003;</span>';
-            } else {
+          if (existing) {
+            if (existing.isCustom) {
               actionBtnHtml = '<button type="button" class="btn pl-btn-sm" style="border-color:#059669;color:#34d399;" data-disc-act="toggle" data-disc-idx="' + String(i) + '">&#10003; Added</button>';
+            } else {
+              actionBtnHtml = '<span style="margin-left:8px;font-size:12px;color:#34d399;font-weight:600;">&#10003;</span>';
             }
           } else {
             actionBtnHtml = '<button type="button" class="btn btn-primary pl-btn-sm" data-disc-act="toggle" data-disc-idx="' + String(i) + '">+ Add</button>';
@@ -2291,21 +1957,21 @@ export async function GET(): Promise<Response> {
       function addDiscoveredStation(item, playNow) {
         var existing = isUrlAlreadyInCatalog(item.streamUrl);
         if (existing) {
-          var activeProfExist = getActiveProfile();
-          if (!activeProfExist.isSystem) {
-            var existIdx = indexOfArray(activeProfExist.stationIds, existing.id);
-            if (existIdx === -1) {
-              activeProfExist.stationIds.push(existing.id);
-            } else if (!playNow) {
-              activeProfExist.stationIds.splice(existIdx, 1);
+          if (!playNow && existing.isCustom) {
+            var nextCustom = [];
+            for (var k = 0; k < state.customStations.length; k++) {
+              if (state.customStations[k].id !== existing.id) {
+                nextCustom.push(state.customStations[k]);
+              }
             }
-            writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-            renderProfilesBar();
+            state.customStations = nextCustom;
+            writeStorage(STORAGE_CUSTOM_KEY, state.customStations);
             renderCounts();
             renderGrid();
             renderDiscoverResults();
+          } else if (playNow) {
+            playStation(existing);
           }
-          if (playNow) playStation(existing);
           return;
         }
         var newStation = {
@@ -2326,13 +1992,6 @@ export async function GET(): Promise<Response> {
         };
         state.customStations.unshift(newStation);
         writeStorage(STORAGE_CUSTOM_KEY, state.customStations);
-
-        var activeProf = getActiveProfile();
-        if (!activeProf.isSystem) {
-          activeProf.stationIds.push(newStation.id);
-          writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-          renderProfilesBar();
-        }
 
         renderCounts();
         renderGrid();
@@ -2427,6 +2086,7 @@ export async function GET(): Promise<Response> {
         if (!name || !url) return;
 
         if (editId) {
+          var foundEdit = false;
           for (var i = 0; i < state.customStations.length; i++) {
             if (state.customStations[i].id === editId) {
               state.customStations[i].name = name;
@@ -2438,7 +2098,24 @@ export async function GET(): Promise<Response> {
               state.customStations[i].accentColor = accentColor;
               state.customStations[i].description = desc;
               state.customStations[i].codec = detectCodec(url);
+              foundEdit = true;
               break;
+            }
+          }
+          if (!foundEdit) {
+            for (var j = 0; j < state.systemStations.length; j++) {
+              if (state.systemStations[j].id === editId) {
+                state.systemStations[j].name = name;
+                state.systemStations[j].streamUrl = url;
+                state.systemStations[j].category = category;
+                state.systemStations[j].country = country;
+                state.systemStations[j].websiteUrl = websiteUrl || undefined;
+                state.systemStations[j].logoUrl = logoUrl || undefined;
+                state.systemStations[j].accentColor = accentColor;
+                state.systemStations[j].description = desc;
+                state.systemStations[j].codec = detectCodec(url);
+                break;
+              }
             }
           }
         } else {
@@ -2459,14 +2136,9 @@ export async function GET(): Promise<Response> {
           };
           state.customStations.unshift(newStation);
           state.currentStationId = newStation.id;
-          var activeProfForm = getActiveProfile();
-          if (!activeProfForm.isSystem) {
-            activeProfForm.stationIds.push(newStation.id);
-            writeStorage(STORAGE_PROFILES_KEY, state.profiles);
-            renderProfilesBar();
-          }
         }
 
+        writeStorage(STORAGE_SYSTEM_KEY, state.systemStations);
         writeStorage(STORAGE_CUSTOM_KEY, state.customStations);
         closeModal();
         renderCounts();
@@ -2482,6 +2154,12 @@ export async function GET(): Promise<Response> {
           if (state.customStations[i].id !== editId) next.push(state.customStations[i]);
         }
         state.customStations = next;
+        var nextSys = [];
+        for (var j = 0; j < state.systemStations.length; j++) {
+          if (state.systemStations[j].id !== editId) nextSys.push(state.systemStations[j]);
+        }
+        state.systemStations = nextSys;
+        writeStorage(STORAGE_SYSTEM_KEY, state.systemStations);
         writeStorage(STORAGE_CUSTOM_KEY, state.customStations);
         if (state.currentStationId === editId) {
           audio.pause();
@@ -2510,17 +2188,27 @@ export async function GET(): Promise<Response> {
           catModal.appendChild(opt2);
         }
 
+        var savedSys = readStorage(STORAGE_SYSTEM_KEY, null);
+        state.systemStations = savedSys && savedSys.length ? savedSys : DEFAULT_STATIONS.slice(0);
         state.customStations = readStorage(STORAGE_CUSTOM_KEY, []);
-        state.profiles = readStorage(STORAGE_PROFILES_KEY, []);
+        state.favoriteIds = readStorage(STORAGE_FAVS_KEY, DEFAULT_SYSTEM_FAVS.slice(0));
+        state.recentStationIds = readStorage(STORAGE_RECENTS_KEY, []);
+        var savedView = readStorage(STORAGE_VIEW_KEY, 'minimal');
+        state.viewMode = savedView === 'standard' ? 'standard' : 'minimal';
         var savedLocale = readStorage(STORAGE_LOCALE_KEY, 'en');
         state.locale = savedLocale === 'fr' ? 'fr' : 'en';
         var savedTheme = readStorage(STORAGE_THEME_KEY, 'dark');
         state.theme = savedTheme === 'light' ? 'light' : 'dark';
-        var savedProf = readStorage(STORAGE_ACTIVE_PROF_KEY, SYSTEM_PROFILE_ID);
+        var lastId = readStorage(STORAGE_LAST_KEY, null);
+        if (lastId && findStationById(lastId)) {
+          state.currentStationId = lastId;
+        } else if (DEFAULT_STATIONS.length > 0) {
+          state.currentStationId = DEFAULT_STATIONS[0].id;
+        }
 
         updateClock();
         window.setInterval(updateClock, 15000);
-        switchProfile(savedProf || SYSTEM_PROFILE_ID);
+        renderCounts();
         applyLanguage();
       }
 

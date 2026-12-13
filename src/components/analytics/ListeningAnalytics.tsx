@@ -229,8 +229,7 @@ export function ListeningAnalytics({ allStations }: ListeningAnalyticsProps) {
             {allStations.length} stations
           </div>
           <p className="mt-1 text-[11px] text-slate-400">
-            Dont {allStations.filter((s) => s.isCustom).length} personnalisée(s) &{' '}
-            {favoriteIds.length} favoris
+            Dont {favoriteIds.length} favori(s)
           </p>
         </div>
 

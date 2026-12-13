@@ -6,18 +6,14 @@ import {
   Download,
   FileAudio,
   FileText,
-  ListMusic,
+  RotateCcw,
   Upload,
   X,
 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import { downloadM3UFile, parseM3UContent } from '@/lib/m3u-parser';
 import { exportCatalogAndStatsToPDF } from '@/lib/pdf-exporter';
-import {
-  getSystemProfile,
-  SYSTEM_PROFILE_ID,
-  useRadioStore,
-} from '@/store/useRadioStore';
+import { useRadioStore } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface ImportExportModalProps {
@@ -34,43 +30,25 @@ export function ImportExportModal({
   onClose,
 }: ImportExportModalProps) {
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
-  const profiles = useRadioStore((s) => s.profiles);
-  const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
   const listeningHistory = useRadioStore((s) => s.listeningHistory);
   const importCustomStations = useRadioStore((s) => s.importCustomStations);
-  const importProfileFromM3U = useRadioStore((s) => s.importProfileFromM3U);
+  const resetToSystemStations = useRadioStore((s) => s.resetToSystemStations);
   const t = getTranslations(locale);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [rawM3uText, setRawM3uText] = useState('');
-  const [importProfileName, setImportProfileName] = useState('');
-  const [selectedExportProfileId, setSelectedExportProfileId] = useState(
-    activeProfileId || SYSTEM_PROFILE_ID
-  );
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const allProfiles = [getSystemProfile(), ...profiles];
-  const selectedExportProfile =
-    allProfiles.find((p) => p.id === selectedExportProfileId) ?? getSystemProfile();
   const favoriteStations = allStations.filter((s) => favoriteIds.includes(s.id));
 
   const runImport = (text: string, sourceLabel?: string) => {
     const parsed = parseM3UContent(text);
-    const profileTitle = importProfileName.trim();
-    if (profileTitle) {
-      const { profile, addedStationsCount } = importProfileFromM3U(profileTitle, parsed);
-      setFeedbackMessage(
-        `Profil "${profile.name}" créé (${profile.stationIds.length} station(s), dont ${addedStationsCount} nouveau(x) flux).`
-      );
-      setImportProfileName('');
-      return;
-    }
     const addedCount = importCustomStations(parsed);
     setFeedbackMessage(
-      `${addedCount} nouveau(x) flux importé(s) sur ${parsed.length} détecté(s)${sourceLabel ? ` dans "${sourceLabel}"` : ''}.`
+      `${addedCount} / ${parsed.length} stream(s) imported${sourceLabel ? ` (${sourceLabel})` : ''}.`
     );
   };
 
@@ -223,55 +201,6 @@ export function ImportExportModal({
               </div>
             </button>
           </div>
-
-          {/* Export specific profile */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="rounded-lg bg-indigo-500/15 p-2 text-indigo-400">
-                <ListMusic className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-white">
-                  {t.importExport.exportProfileTitle}
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  {selectedExportProfile.stationIds.length} station(s)
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={selectedExportProfile.id}
-                onChange={(e) => setSelectedExportProfileId(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
-              >
-                {allProfiles.map((prof) => (
-                  <option key={prof.id} value={prof.id}>
-                    {prof.id === SYSTEM_PROFILE_ID ? t.profile.systemProfileName : prof.name} ({prof.stationIds.length})
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => {
-                  const target = allStations.filter((s) =>
-                    selectedExportProfile.stationIds.includes(s.id)
-                  );
-                  const slug = selectedExportProfile.name
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-|-$/g, '');
-                  downloadM3UFile(target, `ikho-${slug || 'profil'}.m3u8`);
-                  setFeedbackMessage(
-                    `${selectedExportProfile.name}: ${target.length} station(s) exported.`
-                  );
-                }}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors cursor-pointer"
-              >
-                {t.importExport.exportProfileBtn}
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Section 2: Import M3U / M3U8 */}
@@ -279,19 +208,6 @@ export function ImportExportModal({
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t.importExport.importSection}
           </h3>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-300">
-              {t.importExport.createProfileLabel}
-            </label>
-            <input
-              type="text"
-              value={importProfileName}
-              onChange={(e) => setImportProfileName(e.target.value)}
-              placeholder={t.importExport.createProfilePlaceholder}
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
 
           <div className="flex flex-col gap-3">
             <input
@@ -338,6 +254,29 @@ export function ImportExportModal({
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Section 3: Reset to System Stations */}
+        <div className="mt-6 space-y-3 border-t border-slate-800 pt-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {t.importExport.resetSection}
+          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3.5">
+            <p className="text-xs text-slate-300 max-w-md">
+              {t.importExport.resetDesc}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                resetToSystemStations();
+                setFeedbackMessage(t.importExport.resetDone);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-600/20 px-3.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-600/35 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{t.importExport.resetBtn}</span>
+            </button>
           </div>
         </div>
       </div>

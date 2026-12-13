@@ -56,7 +56,7 @@ export interface Translations {
   grid: {
     all: string;
     favorites: string;
-    myStreams: string;
+    recents: string;
     sortBy: string;
     sortAlpha: string;
     sortMostListened: string;
@@ -150,6 +150,10 @@ export interface Translations {
     selectFileHint: string;
     pasteLabel: string;
     importTextBtn: string;
+    resetSection: string;
+    resetBtn: string;
+    resetDesc: string;
+    resetDone: string;
   };
   analytics: {
     totalListening: string;
@@ -223,7 +227,7 @@ const en: Translations = {
   grid: {
     all: 'All',
     favorites: 'Fav',
-    myStreams: 'My Streams',
+    recents: 'Recents',
     sortBy: 'Sort:',
     sortAlpha: 'Alphabetical (A-Z)',
     sortMostListened: 'Most listened',
@@ -320,6 +324,10 @@ const en: Translations = {
     selectFileHint: 'Automatic detection of #EXTINF, group-title, codec and URLs',
     pasteLabel: 'Or paste raw M3U content / list of URLs:',
     importTextBtn: 'Import M3U text',
+    resetSection: '3. Reset radio catalog',
+    resetBtn: 'Reset to System radios',
+    resetDesc: 'Restore the default System stations list and clear edits/custom streams.',
+    resetDone: 'Radio list has been reset to default System stations.',
   },
   analytics: {
     totalListening: 'Total listening',
@@ -393,7 +401,7 @@ const fr: Translations = {
   grid: {
     all: 'Toutes',
     favorites: 'Fav',
-    myStreams: 'Mes Flux',
+    recents: 'Récents',
     sortBy: 'Trier :',
     sortAlpha: 'Ordre alphabétique (A-Z)',
     sortMostListened: 'Les plus écoutées',
@@ -490,6 +498,10 @@ const fr: Translations = {
     selectFileHint: 'Détection automatique des balises #EXTINF, group-title, codec et URLs',
     pasteLabel: 'Ou coller directement le contenu d’un fichier M3U / liste d’URLs :',
     importTextBtn: 'Importer le texte M3U',
+    resetSection: '3. Réinitialiser le catalogue',
+    resetBtn: 'Réinitialiser avec les radios System',
+    resetDesc: 'Restaure la liste System par défaut et efface les modifications/flux personnalisés.',
+    resetDone: 'La liste des radios a été réinitialisée avec les radios System par défaut.',
   },
   analytics: {
     totalListening: 'Écoute totale',
