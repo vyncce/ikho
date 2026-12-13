@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Download,
   Globe,
   Radio,
   Search,
@@ -15,7 +16,11 @@ import {
   useRadioStore,
 } from '@/store/useRadioStore';
 
-export function Header() {
+interface HeaderProps {
+  onOpenImportExportModal: () => void;
+}
+
+export function Header({ onOpenImportExportModal }: HeaderProps) {
   const activeTab = useRadioStore((s) => s.activeTab);
   const setActiveTab = useRadioStore((s) => s.setActiveTab);
   const searchQuery = useRadioStore((s) => s.filters.searchQuery);
@@ -103,31 +108,43 @@ export function Header() {
           </div>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full lg:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              if (activeTab !== 'stations') {
-                setActiveTab('stations');
-              }
-            }}
-            placeholder={t.header.searchPlaceholder}
-            className="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2 pl-9 pr-8 text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label={t.header.clearSearch}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
+        {/* Search Input + Import/Export */}
+        <div className="flex items-center gap-2 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (activeTab !== 'stations') {
+                  setActiveTab('stations');
+                }
+              }}
+              placeholder={t.header.searchPlaceholder}
+              className="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2 pl-9 pr-8 text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={t.header.clearSearch}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenImportExportModal}
+            title={t.header.importExport}
+            aria-label={t.header.importExport}
+            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 p-2 text-slate-200 hover:border-slate-700 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <Download className="h-4 w-4 text-emerald-400" />
+          </button>
         </div>
       </div>
     </header>

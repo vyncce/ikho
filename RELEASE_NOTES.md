@@ -7,6 +7,14 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 
 ## [1.5.0] — 2026-12-13
 ### Added
+- **catalog** — Add 9 missing stations (Ibiza Sonica channels, Radio X variants, France Bleu Provence, France Culture) to System Profile
+- **catalog** — Add Radio Manouche (radiomanouche.com) to System Profile default stations
+- **catalog** — Add DKFM Shoegaze Radio (decayfm.com) to System Profile default stations
+- **catalog** — Add verified Ibiza Sonica channels (Ibiza Sonica 95.2 FM, Sonicalm, Blue Marlin Ibiza) to System Profile
+- **catalog** — Add Jazz Radio Manouche to System Profile default stations
+- **catalog** — Add JSM Radio (Jazz Swing Manouche) to System Profile default stations
+- **profile** — Display active profile station list below ProfileBar in Profile tab
+- **catalog** — Add Worldwide FM, Fip Jazz, BBC Radio 6 Music, and Fip Electro to System Profile default stations
 - **header** — Add Profile tab to the left of Radios tab in Header to display ProfileBar standalone
 - **station-modal** — Add White (#ffffff) and None (Sans) accent color options on / and /ipad
 - **theme** — Add selectable Light/Dark theme switcher next to language toggle on / and /ipad
@@ -15,6 +23,11 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **Technical Documentation & Agent Harness** — `docs/TECHNICAL.md`, `AGENTS.md`: Added architecture guide, iOS 10 ES5 invariants, verification checklist, and automated release-note workflow (`scripts/release-note.mjs`).
 
 ### Changed
+- **catalog** — Remove Ibiza Sonica stations from System Profile default stations
+- **header** — Move icon-only Import/Export button to the right of the search bar in top Header
+- **catalog** — Set custom favicon logoUrl for JSM Radio in default stations
+- **theme** — Set default station accentColor to white (#ffffff) for System list, new streams, and Discover results
+- **catalog** — Rebuild System Profile default station list with Radio Meuh, France Info, France Inter, and Radio Nova
 - **profile** — Shorten Add stream button label to Stream
 - **profile** — Make Backup/Import/Export button icon-only in ProfileBar
 - **profile** — Shorten New profile button label to New (Nouveau in FR) on / and /ipad
@@ -25,6 +38,10 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **profile** — Show My Streams only on System Profile and auto-assign new streams created via Stream modal to active custom profile on / and /ipad
+- **discover** — Allow toggling (add/remove) station in active custom profile using the same button in Discover on / and /ipad
+- **profile** — Scope All, Fav, and My Streams filters and counters strictly to active profile stationIds on / and /ipad
+- **profile** — Allow toggling and persisting favorites in System Profile on / and /ipad while keeping station list read-only
 - **theme** — Keep Play/Pause/Loader icons white on station row buttons in light theme
 - **ipad** — Fix JS syntax errors in /ipad template literal caused by regex literal slashes and unescaped onerror quotes
 - **header** — Keep top header sticky on all screen sizes including mobile

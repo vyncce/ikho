@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import {
   Check,
-  Download,
   Lock,
   Moon,
   Pencil,
@@ -23,13 +22,9 @@ import {
 
 interface ProfileBarProps {
   onOpenAddModal: () => void;
-  onOpenImportExportModal: () => void;
 }
 
-export function ProfileBar({
-  onOpenAddModal,
-  onOpenImportExportModal,
-}: ProfileBarProps) {
+export function ProfileBar({ onOpenAddModal }: ProfileBarProps) {
   const profiles = useRadioStore((s) => s.profiles);
   const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
@@ -152,16 +147,6 @@ export function ProfileBar({
             ) : (
               <Moon className="h-3.5 w-3.5 text-indigo-500" />
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenImportExportModal}
-            title={t.header.importExport}
-            aria-label={t.header.importExport}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 p-1.5 text-slate-200 hover:border-slate-700 hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5 text-emerald-400" />
           </button>
 
           <button

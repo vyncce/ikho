@@ -13,7 +13,7 @@ import {
 import { STATION_CATEGORIES } from '@/data/default-stations';
 import { getTranslations } from '@/lib/i18n';
 import { StationCard } from '@/components/radio/StationCard';
-import { useRadioStore } from '@/store/useRadioStore';
+import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface StationGridProps {
@@ -40,7 +40,9 @@ export function StationGrid({
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
   const filters = useRadioStore((s) => s.filters);
   const cardViewMode = useRadioStore((s) => s.cardViewMode);
+  const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
+  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
   const t = getTranslations(locale);
 
   const selectStation = useRadioStore((s) => s.selectStation);
@@ -91,18 +93,20 @@ export function StationGrid({
               <span>{t.grid.favorites} ({favoritesCount})</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSelectedOrigin('CUSTOM')}
-              className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
-                filters.selectedOrigin === 'CUSTOM'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
-              }`}
-            >
-              <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-              <span>{t.grid.myStreams} ({customCount})</span>
-            </button>
+            {isSystemProfile && (
+              <button
+                type="button"
+                onClick={() => setSelectedOrigin('CUSTOM')}
+                className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
+                  filters.selectedOrigin === 'CUSTOM'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
+                }`}
+              >
+                <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                <span>{t.grid.myStreams} ({customCount})</span>
+              </button>
+            )}
 
             {hasActiveFilters && (
               <button

@@ -18,9 +18,7 @@ import type {
 export const SYSTEM_PROFILE_ID = 'system';
 
 const DEFAULT_SYSTEM_FAVORITES = [
-  'fip-national',
-  'somafm-groove-salad',
-  'tsf-jazz',
+  'radio-meuh',
   'radio-nova',
 ];
 
@@ -48,6 +46,7 @@ export function getSystemProfile(): RadioProfile {
 interface RadioState {
   // Persisted user data
   customStations: RadioStation[];
+  systemFavoriteIds: string[];
   favoriteIds: string[];
   profiles: RadioProfile[];
   activeProfileId: string;
@@ -135,6 +134,7 @@ export const useRadioStore = create<RadioState>()(
   persist(
     (set, get) => ({
       customStations: [],
+      systemFavoriteIds: DEFAULT_SYSTEM_FAVORITES,
       favoriteIds: DEFAULT_SYSTEM_FAVORITES,
       profiles: [],
       activeProfileId: SYSTEM_PROFILE_ID,
@@ -184,6 +184,7 @@ export const useRadioStore = create<RadioState>()(
       deleteCustomStation: (id) => {
         set((state) => {
           const nextCustom = state.customStations.filter((s) => s.id !== id);
+          const nextSystemFavorites = state.systemFavoriteIds.filter((favId) => favId !== id);
           const nextFavorites = state.favoriteIds.filter((favId) => favId !== id);
           const nextProfiles = state.profiles.map((p) => ({
             ...p,
@@ -194,6 +195,7 @@ export const useRadioStore = create<RadioState>()(
           const isDeletingCurrent = state.currentStationId === id;
           return {
             customStations: nextCustom,
+            systemFavoriteIds: nextSystemFavorites,
             favoriteIds: nextFavorites,
             profiles: nextProfiles,
             currentStationId: isDeletingCurrent ? DEFAULT_STATIONS[0]?.id ?? null : state.currentStationId,
@@ -236,13 +238,18 @@ export const useRadioStore = create<RadioState>()(
 
       toggleFavorite: (stationId) => {
         set((state) => {
-          if (state.activeProfileId === SYSTEM_PROFILE_ID) {
-            return {};
-          }
           const exists = state.favoriteIds.includes(stationId);
           const nextFavorites = exists
             ? state.favoriteIds.filter((id) => id !== stationId)
             : [...state.favoriteIds, stationId];
+
+          if (state.activeProfileId === SYSTEM_PROFILE_ID) {
+            return {
+              systemFavoriteIds: nextFavorites,
+              favoriteIds: nextFavorites,
+            };
+          }
+
           return {
             favoriteIds: nextFavorites,
             profiles: updateActiveProfileInList(state.profiles, state.activeProfileId, {
@@ -257,14 +264,23 @@ export const useRadioStore = create<RadioState>()(
         const targetId = profileId || SYSTEM_PROFILE_ID;
         const target =
           targetId === SYSTEM_PROFILE_ID
-            ? getSystemProfile()
-            : state.profiles.find((p) => p.id === targetId) ?? getSystemProfile();
+            ? { ...getSystemProfile(), favoriteIds: state.systemFavoriteIds }
+            : state.profiles.find((p) => p.id === targetId) ?? {
+                ...getSystemProfile(),
+                favoriteIds: state.systemFavoriteIds,
+              };
+
+        const targetFilters = target.filters ?? DEFAULT_FILTERS;
+        const normalizedFilters =
+          target.id !== SYSTEM_PROFILE_ID && targetFilters.selectedOrigin === 'CUSTOM'
+            ? { ...targetFilters, selectedOrigin: 'ALL' as const }
+            : targetFilters;
 
         set({
           activeProfileId: target.id,
           favoriteIds: target.favoriteIds,
           cardViewMode: target.cardViewMode,
-          filters: target.filters ?? DEFAULT_FILTERS,
+          filters: normalizedFilters,
           currentStationId: target.lastStationId ?? target.stationIds[0] ?? state.currentStationId,
         });
       },
@@ -310,7 +326,7 @@ export const useRadioStore = create<RadioState>()(
           return {
             profiles: nextProfiles,
             activeProfileId: SYSTEM_PROFILE_ID,
-            favoriteIds: sys.favoriteIds,
+            favoriteIds: state.systemFavoriteIds,
             cardViewMode: sys.cardViewMode,
             filters: sys.filters,
             currentStationId: sys.lastStationId ?? state.currentStationId,
@@ -614,6 +630,7 @@ export const useRadioStore = create<RadioState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         customStations: state.customStations,
+        systemFavoriteIds: state.systemFavoriteIds,
         favoriteIds: state.favoriteIds,
         profiles: state.profiles,
         activeProfileId: state.activeProfileId,

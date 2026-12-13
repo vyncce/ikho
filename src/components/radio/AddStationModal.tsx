@@ -14,7 +14,7 @@ import { STATION_CATEGORIES } from '@/data/default-stations';
 import { getTranslations } from '@/lib/i18n';
 import { inferStreamCodec } from '@/lib/m3u-parser';
 import { getStationFaviconUrl } from '@/lib/station-favicon';
-import { useRadioStore } from '@/store/useRadioStore';
+import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
 import type {
   NewStationInput,
   RadioStation,
@@ -48,6 +48,8 @@ export function AddStationModal({
   const addCustomStation = useRadioStore((s) => s.addCustomStation);
   const updateCustomStation = useRadioStore((s) => s.updateCustomStation);
   const selectStation = useRadioStore((s) => s.selectStation);
+  const activeProfileId = useRadioStore((s) => s.activeProfileId);
+  const toggleStationInProfile = useRadioStore((s) => s.toggleStationInProfile);
   const locale = useRadioStore((s) => s.locale);
   const t = getTranslations(locale);
 
@@ -73,7 +75,7 @@ export function AddStationModal({
     editingStation?.tags.join(', ') ?? 'Live, Custom'
   );
   const [accentColor, setAccentColor] = useState(
-    editingStation?.accentColor ?? '#6366f1'
+    editingStation?.accentColor ?? '#ffffff'
   );
   const [description, setDescription] = useState(
     editingStation?.description ?? ''
@@ -189,6 +191,9 @@ export function AddStationModal({
       updateCustomStation(editingStation.id, payload);
     } else {
       const created = addCustomStation(payload);
+      if (activeProfileId !== SYSTEM_PROFILE_ID) {
+        toggleStationInProfile(activeProfileId, created.id);
+      }
       if (playImmediately) {
         selectStation(created.id);
       }

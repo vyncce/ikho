@@ -984,7 +984,7 @@ export async function GET(): Promise<Response> {
         <div class="tabs-row">
           <button type="button" class="tab-btn tab-btn-active" data-origin="ALL"><span id="tabAllLabel">All</span> (<span id="countAll">0</span>)</button>
           <button type="button" class="tab-btn" data-origin="FAVORITES"><span id="tabFavLabel">Fav</span> (<span id="countFav">0</span>)</button>
-          <button type="button" class="tab-btn" data-origin="CUSTOM"><span id="tabCustomLabel">My radios</span> (<span id="countCustom">0</span>)</button>
+          <button id="tabCustomBtn" type="button" class="tab-btn" data-origin="CUSTOM"><span id="tabCustomLabel">My radios</span> (<span id="countCustom">0</span>)</button>
         </div>
       </div>
 
@@ -1150,10 +1150,11 @@ export async function GET(): Promise<Response> {
       var STORAGE_CUSTOM_KEY = 'ikho_ipad_custom_stations_v1';
       var STORAGE_PROFILES_KEY = 'ikho_ipad_profiles_v1';
       var STORAGE_ACTIVE_PROF_KEY = 'ikho_ipad_active_profile_v1';
+      var STORAGE_SYSTEM_FAVS_KEY = 'ikho_ipad_system_favs_v1';
       var STORAGE_LOCALE_KEY = 'ikho_ipad_locale_v1';
       var STORAGE_THEME_KEY = 'ikho_ipad_theme_v1';
       var SYSTEM_PROFILE_ID = 'system';
-      var DEFAULT_SYSTEM_FAVS = ['fip-national', 'somafm-groove-salad', 'tsf-jazz', 'radio-nova'];
+      var DEFAULT_SYSTEM_FAVS = ['radio-meuh', 'radio-nova'];
 
       var I18N = {
         en: {
@@ -1330,7 +1331,7 @@ export async function GET(): Promise<Response> {
           id: SYSTEM_PROFILE_ID,
           name: tr('systemProfile'),
           stationIds: ids,
-          favoriteIds: DEFAULT_SYSTEM_FAVS.slice(0),
+          favoriteIds: readStorage(STORAGE_SYSTEM_FAVS_KEY, DEFAULT_SYSTEM_FAVS.slice(0)),
           viewMode: 'standard',
           lastStationId: DEFAULT_STATIONS[0] ? DEFAULT_STATIONS[0].id : null,
           originFilter: 'ALL',
@@ -1373,6 +1374,9 @@ export async function GET(): Promise<Response> {
         state.favoriteIds = (prof.favoriteIds || []).slice(0);
         state.viewMode = prof.viewMode === 'minimal' ? 'minimal' : 'standard';
         state.originFilter = prof.originFilter || 'ALL';
+        if (!prof.isSystem && state.originFilter === 'CUSTOM') {
+          state.originFilter = 'ALL';
+        }
         state.categoryFilter = prof.categoryFilter || 'ALL';
         if (prof.lastStationId && findStationById(prof.lastStationId)) {
           state.currentStationId = prof.lastStationId;
@@ -1381,6 +1385,7 @@ export async function GET(): Promise<Response> {
         }
         writeStorage(STORAGE_ACTIVE_PROF_KEY, state.activeProfileId);
 
+        document.getElementById('tabCustomBtn').style.display = prof.isSystem ? 'inline-block' : 'none';
         document.getElementById('categorySelect').value = state.categoryFilter;
         var tabButtons = document.querySelectorAll('.tab-btn[data-origin]');
         for (var j = 0; j < tabButtons.length; j++) {
@@ -1402,8 +1407,10 @@ export async function GET(): Promise<Response> {
         var result = [];
         for (var i = 0; i < all.length; i++) {
           var s = all[i];
-          if (state.originFilter !== 'CUSTOM') {
-            if (indexOfArray(activeProf.stationIds, s.id) === -1) continue;
+          if (activeProf.isSystem && state.originFilter === 'CUSTOM') {
+            if (!s.isCustom) continue;
+          } else if (indexOfArray(activeProf.stationIds, s.id) === -1) {
+            continue;
           }
           if (state.originFilter === 'FAVORITES' && !isFavorite(s.id)) continue;
           if (state.originFilter === 'CUSTOM' && !s.isCustom) continue;
@@ -1516,18 +1523,17 @@ export async function GET(): Promise<Response> {
 
       function toggleFavorite(id) {
         if (!id) return;
-        if (state.activeProfileId === SYSTEM_PROFILE_ID) {
-          state.errorMessage = tr('readOnlyFav');
-          renderPlayer();
-          return;
-        }
         var idx = indexOfArray(state.favoriteIds, id);
         if (idx === -1) {
           state.favoriteIds.push(id);
         } else {
           state.favoriteIds.splice(idx, 1);
         }
-        syncActiveProfileContext();
+        if (state.activeProfileId === SYSTEM_PROFILE_ID) {
+          writeStorage(STORAGE_SYSTEM_FAVS_KEY, state.favoriteIds);
+        } else {
+          syncActiveProfileContext();
+        }
         renderCounts();
         renderPlayer();
         renderGrid();
@@ -1647,14 +1653,19 @@ export async function GET(): Promise<Response> {
         var activeProf = getActiveProfile();
         var all = getAllStations();
         var profileCount = 0;
+        var profileFavCount = 0;
+        var profileCustomCount = 0;
         for (var i = 0; i < all.length; i++) {
-          if (indexOfArray(activeProf.stationIds, all[i].id) !== -1) {
+          var st = all[i];
+          if (indexOfArray(activeProf.stationIds, st.id) !== -1) {
             profileCount++;
+            if (isFavorite(st.id)) profileFavCount++;
           }
+          if (st.isCustom) profileCustomCount++;
         }
         document.getElementById('countAll').textContent = String(profileCount);
-        document.getElementById('countFav').textContent = String(state.favoriteIds.length);
-        document.getElementById('countCustom').textContent = String(state.customStations.length);
+        document.getElementById('countFav').textContent = String(profileFavCount);
+        document.getElementById('countCustom').textContent = String(activeProf.isSystem ? profileCustomCount : 0);
       }
 
       function renderProfilesBar() {
@@ -1780,8 +1791,8 @@ export async function GET(): Promise<Response> {
             ? '<img class="card-play-bg" src="' + escapeHtml(faviconUrl) + '" alt="" onerror="this.style.opacity=0" /><span class="card-play-scrim"></span>'
             : '';
 
-          var bgStyle = s.accentColor === '' ? 'background-color:transparent;' : 'background-color:' + escapeHtml(s.accentColor || '#ec4899') + ';';
-          var txtStyle = (s.accentColor || '').toLowerCase() === '#ffffff' ? 'color:#0f172a;' : '';
+          var bgStyle = s.accentColor === '' ? 'background-color:transparent;' : 'background-color:' + escapeHtml(s.accentColor || '#ffffff') + ';';
+          var txtStyle = (s.accentColor || '#ffffff').toLowerCase() === '#ffffff' ? 'color:#0f172a;' : '';
 
           if (state.viewMode === 'minimal') {
             var minCardClass = isCurrent ? 'station-card station-card-min station-card-active' : 'station-card station-card-min';
@@ -1886,7 +1897,7 @@ export async function GET(): Promise<Response> {
           document.getElementById('stationCountry').value = stationToEdit.country || 'France';
           document.getElementById('stationWebsite').value = stationToEdit.websiteUrl || '';
           document.getElementById('stationFavicon').value = stationToEdit.logoUrl || '';
-          document.getElementById('stationAccent').value = typeof stationToEdit.accentColor === 'string' ? stationToEdit.accentColor : '#ec4899';
+          document.getElementById('stationAccent').value = typeof stationToEdit.accentColor === 'string' ? stationToEdit.accentColor : '#ffffff';
           document.getElementById('stationDesc').value = stationToEdit.description || '';
           delBtn.style.display = 'inline-block';
         } else {
@@ -1898,7 +1909,7 @@ export async function GET(): Promise<Response> {
           document.getElementById('stationCountry').value = 'France';
           document.getElementById('stationWebsite').value = '';
           document.getElementById('stationFavicon').value = '';
-          document.getElementById('stationAccent').value = '#ec4899';
+          document.getElementById('stationAccent').value = '#ffffff';
           document.getElementById('stationDesc').value = '';
           delBtn.style.display = 'none';
         }
@@ -2211,10 +2222,21 @@ export async function GET(): Promise<Response> {
           container.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:14px;">Aucun résultat compatible iOS 10.</div>';
           return;
         }
+        var activeProf = getActiveProfile();
         var html = '';
         for (var i = 0; i < discoverItems.length; i++) {
           var item = discoverItems[i];
           var alreadyInProfile = isUrlInActiveProfile(item.streamUrl);
+          var actionBtnHtml = '';
+          if (alreadyInProfile) {
+            if (activeProf.isSystem) {
+              actionBtnHtml = '<span style="margin-left:8px;font-size:12px;color:#34d399;font-weight:600;">&#10003;</span>';
+            } else {
+              actionBtnHtml = '<button type="button" class="btn pl-btn-sm" style="border-color:#059669;color:#34d399;" data-disc-act="toggle" data-disc-idx="' + String(i) + '">&#10003; Added</button>';
+            }
+          } else {
+            actionBtnHtml = '<button type="button" class="btn btn-primary pl-btn-sm" data-disc-act="toggle" data-disc-idx="' + String(i) + '">+ Add</button>';
+          }
           html += '<div style="border:1px solid #1e293b;background-color:#020617;border-radius:10px;padding:10px 12px;margin-bottom:8px;">' +
             '<div class="card-row-main">' +
               '<div class="card-text-col" style="padding-right:10px;">' +
@@ -2222,10 +2244,8 @@ export async function GET(): Promise<Response> {
                 '<div style="font-size:12px;color:#94a3b8;">' + escapeHtml(item.category) + ' &bull; ' + escapeHtml(item.countryCode) + ' &bull; ' + escapeHtml((item.codec || '').toUpperCase()) + (item.bitrate ? ' ' + String(item.bitrate) + 'k' : '') + '</div>' +
               '</div>' +
               '<div class="card-right-actions">' +
-                '<button type="button" class="icon-btn" data-disc-act="play" data-disc-idx="' + String(i) + '">Écouter</button>' +
-                (alreadyInProfile
-                  ? '<span style="margin-left:8px;font-size:12px;color:#34d399;font-weight:600;">Ajoutée</span>'
-                  : '<button type="button" class="btn btn-primary pl-btn-sm" data-disc-act="add" data-disc-idx="' + String(i) + '">+ Ajouter</button>') +
+                '<button type="button" class="icon-btn" data-disc-act="play" data-disc-idx="' + String(i) + '">Play</button>' +
+                actionBtnHtml +
               '</div>' +
             '</div>' +
           '</div>';
@@ -2272,8 +2292,13 @@ export async function GET(): Promise<Response> {
         var existing = isUrlAlreadyInCatalog(item.streamUrl);
         if (existing) {
           var activeProfExist = getActiveProfile();
-          if (!activeProfExist.isSystem && indexOfArray(activeProfExist.stationIds, existing.id) === -1) {
-            activeProfExist.stationIds.push(existing.id);
+          if (!activeProfExist.isSystem) {
+            var existIdx = indexOfArray(activeProfExist.stationIds, existing.id);
+            if (existIdx === -1) {
+              activeProfExist.stationIds.push(existing.id);
+            } else if (!playNow) {
+              activeProfExist.stationIds.splice(existIdx, 1);
+            }
             writeStorage(STORAGE_PROFILES_KEY, state.profiles);
             renderProfilesBar();
             renderCounts();
@@ -2295,7 +2320,7 @@ export async function GET(): Promise<Response> {
           countryCode: item.countryCode || 'INT',
           bitrate: item.bitrate,
           codec: item.codec || 'unknown',
-          accentColor: item.accentColor || '#ec4899',
+          accentColor: item.accentColor || '#ffffff',
           description: item.description || 'Ajoutée via Radio Browser.',
           isCustom: true
         };
@@ -2434,6 +2459,12 @@ export async function GET(): Promise<Response> {
           };
           state.customStations.unshift(newStation);
           state.currentStationId = newStation.id;
+          var activeProfForm = getActiveProfile();
+          if (!activeProfForm.isSystem) {
+            activeProfForm.stationIds.push(newStation.id);
+            writeStorage(STORAGE_PROFILES_KEY, state.profiles);
+            renderProfilesBar();
+          }
         }
 
         writeStorage(STORAGE_CUSTOM_KEY, state.customStations);

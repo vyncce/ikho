@@ -56,8 +56,14 @@ export function RadioPortalClient() {
     activeProfileId === SYSTEM_PROFILE_ID
       ? getSystemProfile()
       : profiles.find((p) => p.id === activeProfileId) ?? getSystemProfile();
-  const profileStationsCount = allStations.filter((s) =>
+  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
+  const profileStations = allStations.filter((s) =>
     activeProfile.stationIds.includes(s.id)
+  );
+  const profileStationsCount = profileStations.length;
+  const profileCustomCount = isSystemProfile ? customStations.length : 0;
+  const profileFavoritesCount = profileStations.filter((s) =>
+    favoriteIds.includes(s.id)
   ).length;
 
   // Aggregate total listened minutes per station
@@ -74,10 +80,10 @@ export function RadioPortalClient() {
   const query = filters.searchQuery.trim().toLowerCase();
   const filteredStations = allStations
     .filter((station) => {
-      if (filters.selectedOrigin !== 'CUSTOM') {
-        if (!activeProfile.stationIds.includes(station.id)) {
-          return false;
-        }
+      if (isSystemProfile && filters.selectedOrigin === 'CUSTOM') {
+        if (!station.isCustom) return false;
+      } else if (!activeProfile.stationIds.includes(station.id)) {
+        return false;
       }
       if (filters.selectedOrigin === 'FAVORITES' && !favoriteIds.includes(station.id)) {
         return false;
@@ -157,7 +163,7 @@ export function RadioPortalClient() {
       {/* Ambient background glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-linear-to-b from-indigo-950/35 via-slate-950/60 to-transparent" />
 
-      <Header />
+      <Header onOpenImportExportModal={() => setIsImportExportOpen(true)} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
         {/* Keyboard Shortcuts & Quick Status Banner */}
@@ -188,10 +194,18 @@ export function RadioPortalClient() {
         </div>
 
         {activeTab === 'profile' ? (
-          <ProfileBar
-            onOpenAddModal={handleOpenCreateModal}
-            onOpenImportExportModal={() => setIsImportExportOpen(true)}
-          />
+          <div className="space-y-4">
+            <ProfileBar onOpenAddModal={handleOpenCreateModal} />
+            <StationGrid
+              stations={filteredStations}
+              allStationsCount={profileStationsCount}
+              customCount={profileCustomCount}
+              favoritesCount={profileFavoritesCount}
+              stationMinutesMap={stationMinutesMap}
+              onOpenAddModal={handleOpenCreateModal}
+              onEditStation={handleOpenEditModal}
+            />
+          </div>
         ) : activeTab === 'stations' ? (
           <StationGrid
             stations={filteredStations}

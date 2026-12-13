@@ -17,7 +17,7 @@ import {
 import { SpectrumVisualizer } from '@/components/player/SpectrumVisualizer';
 import { getTranslations } from '@/lib/i18n';
 import { getStationFaviconUrl } from '@/lib/station-favicon';
-import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
+import { useRadioStore } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface PlayerDockProps {
@@ -39,9 +39,7 @@ export function PlayerDock({
   const isMuted = useRadioStore((s) => s.isMuted);
   const visualizerMode = useRadioStore((s) => s.visualizerMode);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
-  const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
-  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
   const t = getTranslations(locale);
   const selectStation = useRadioStore((s) => s.selectStation);
   const toggleFavorite = useRadioStore((s) => s.toggleFavorite);
@@ -157,22 +155,17 @@ export function PlayerDock({
 
           <button
             type="button"
-            disabled={isSystemProfile}
             onClick={() => toggleFavorite(currentStation.id)}
             title={
-              isSystemProfile
-                ? t.profile.readOnlyFavTooltip
-                : isFavorite
-                  ? t.player.removeFromFavorites
-                  : t.player.addToFavorites
+              isFavorite
+                ? t.player.removeFromFavorites
+                : t.player.addToFavorites
             }
             aria-label={isFavorite ? t.player.removeFromFavorites : t.player.addToFavorites}
-            className={`rounded-lg p-2 transition-colors ${
-              isSystemProfile
-                ? 'opacity-50 cursor-not-allowed text-slate-500'
-                : isFavorite
-                  ? 'text-rose-400 hover:bg-rose-500/10 cursor-pointer'
-                  : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 cursor-pointer'
+            className={`rounded-lg p-2 transition-colors cursor-pointer ${
+              isFavorite
+                ? 'text-rose-400 hover:bg-rose-500/10'
+                : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
             }`}
           >
             <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />

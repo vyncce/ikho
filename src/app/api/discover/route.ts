@@ -42,16 +42,6 @@ export interface DiscoverStationResult {
   isIosCompatible: boolean;
 }
 
-const ACCENT_COLORS = [
-  '#ec4899',
-  '#6366f1',
-  '#06b6d4',
-  '#10b981',
-  '#f59e0b',
-  '#8b5cf6',
-  '#f43f5e',
-];
-
 function mapCodec(rawCodec: string | undefined, hlsFlag: number | undefined, url: string): StreamFormat {
   if (hlsFlag === 1 || url.toLowerCase().includes('.m3u8')) {
     return 'hls';
@@ -96,14 +86,6 @@ function mapCategory(tags: string[]): StationCategory {
     return 'World & Groove';
   }
   return 'Eclectic';
-}
-
-function pickAccentColor(seed: string): string {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) % 997;
-  }
-  return ACCENT_COLORS[Math.abs(hash) % ACCENT_COLORS.length] ?? '#6366f1';
 }
 
 async function fetchFromMirrors(pathWithQuery: string): Promise<RawRadioBrowserStation[]> {
@@ -207,7 +189,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         countryCode,
         bitrate,
         codec,
-        accentColor: pickAccentColor(name),
+        accentColor: '#ffffff',
         description: `${countryName}${rawTags.length > 0 ? ` • ${rawTags.slice(0, 3).join(', ')}` : ''}`,
         votes: typeof raw.votes === 'number' ? raw.votes : 0,
         isIosCompatible,

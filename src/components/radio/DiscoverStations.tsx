@@ -110,6 +110,18 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleToggleStationInActiveProfile = (item: DiscoverStationResult) => {
+    const existing = existingByUrl.get(item.streamUrl.trim().toLowerCase());
+    if (existing) {
+      if (activeProfileId !== SYSTEM_PROFILE_ID) {
+        toggleStationInProfile(activeProfileId, existing.id);
+      }
+      return;
+    }
+
+    handleAddStation(item, false);
+  };
+
   const handleAddStation = (item: DiscoverStationResult, playNow: boolean) => {
     const existing = existingByUrl.get(item.streamUrl.trim().toLowerCase());
     if (existing) {
@@ -344,14 +356,26 @@ export function DiscoverStations({ allStations }: DiscoverStationsProps) {
 
                 <div className="flex shrink-0 items-center gap-2">
                   {alreadyAdded ? (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
-                      <Check className="h-3.5 w-3.5" />
-                      <span>{t.common.added}</span>
-                    </span>
+                    activeProfileId === SYSTEM_PROFILE_ID ? (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t.common.added}</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStationInActiveProfile(item)}
+                        title={t.common.delete}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300 transition-colors cursor-pointer"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t.common.added}</span>
+                      </button>
+                    )
                   ) : (
                     <button
                       type="button"
-                      onClick={() => handleAddStation(item, false)}
+                      onClick={() => handleToggleStationInActiveProfile(item)}
                       className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/30 transition-colors cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />

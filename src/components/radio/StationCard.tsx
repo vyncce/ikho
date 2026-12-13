@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import { getStationFaviconUrl } from '@/lib/station-favicon';
-import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
+import { useRadioStore } from '@/store/useRadioStore';
 import type { CardViewMode, PlaybackStatus, RadioStation } from '@/types/radio';
 
 interface StationCardProps {
@@ -50,11 +50,9 @@ export function StationCard({
   const isLoading = isCurrent && playbackStatus === 'loading';
 
   const profiles = useRadioStore((s) => s.profiles);
-  const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
   const toggleStationInProfile = useRadioStore((s) => s.toggleStationInProfile);
   const createProfile = useRadioStore((s) => s.createProfile);
-  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
   const t = getTranslations(locale);
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -137,22 +135,17 @@ export function StationCard({
 
         <button
           type="button"
-          disabled={isSystemProfile}
           onClick={() => onToggleFavorite(station.id)}
           title={
-            isSystemProfile
-              ? t.profile.readOnlyFavTooltip
-              : isFavorite
-                ? t.player.removeFromFavorites
-                : t.player.addToFavorites
+            isFavorite
+              ? t.player.removeFromFavorites
+              : t.player.addToFavorites
           }
-          aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-          className={`rounded-lg p-1.5 transition-colors ${
-            isSystemProfile
-              ? 'opacity-50 cursor-not-allowed text-slate-500'
-              : isFavorite
-                ? 'text-rose-400 hover:bg-rose-500/15 cursor-pointer'
-                : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300 cursor-pointer'
+          aria-label={isFavorite ? t.player.removeFromFavorites : t.player.addToFavorites}
+          className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+            isFavorite
+              ? 'text-rose-400 hover:bg-rose-500/15'
+              : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
           }`}
         >
           <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -330,22 +323,17 @@ export function StationCard({
             </button>
             <button
               type="button"
-              disabled={isSystemProfile}
               onClick={() => onToggleFavorite(station.id)}
               title={
-                isSystemProfile
-                  ? t.profile.readOnlyFavTooltip
-                  : isFavorite
-                    ? t.player.removeFromFavorites
-                    : t.player.addToFavorites
+                isFavorite
+                  ? t.player.removeFromFavorites
+                  : t.player.addToFavorites
               }
-              aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-              className={`rounded-lg p-1.5 transition-colors ${
-                isSystemProfile
-                  ? 'opacity-50 cursor-not-allowed text-slate-500'
-                  : isFavorite
-                    ? 'text-rose-400 hover:bg-rose-500/15 cursor-pointer'
-                    : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300 cursor-pointer'
+              aria-label={isFavorite ? t.player.removeFromFavorites : t.player.addToFavorites}
+              className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'text-rose-400 hover:bg-rose-500/15'
+                  : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
               }`}
             >
               <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
