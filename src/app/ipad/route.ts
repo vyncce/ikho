@@ -35,12 +35,11 @@ export async function GET(): Promise<Response> {
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
       background-color: #020617;
       color: #f8fafc;
       font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
       -webkit-text-size-adjust: 100%;
-      overflow: hidden;
+      overflow-x: hidden;
     }
 
     button, input, select, textarea {
@@ -50,28 +49,35 @@ export async function GET(): Promise<Response> {
 
     .app-shell {
       max-width: 1024px;
-      height: 100%;
       margin: 0 auto;
-      padding: 16px 18px 0 18px;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-flex-direction: column;
-      flex-direction: column;
+      padding: 16px 18px 28px 18px;
+    }
+
+    .sticky-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background-color: #020617;
+    }
+
+    .sticky-header-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 14px 18px 0 18px;
+    }
+
+    body.theme-light .sticky-header {
+      background-color: #f1f5f9;
     }
 
     .catalog-scroll {
-      -webkit-flex: 1 1 auto;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 28px;
+      padding-bottom: 12px;
     }
 
     /* Top Bar */
     .topbar {
-      -webkit-flex-shrink: 0;
-      flex-shrink: 0;
       display: -webkit-flex;
       display: flex;
       -webkit-align-items: center;
@@ -190,8 +196,6 @@ export async function GET(): Promise<Response> {
 
     /* Player Hero / Kiosk Dock */
     .player-card {
-      -webkit-flex-shrink: 0;
-      flex-shrink: 0;
       background-color: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 18px;
@@ -370,10 +374,12 @@ export async function GET(): Promise<Response> {
     }
 
     /* Kiosk Mode */
-    .app-shell.kiosk-active {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 28px;
+    .kiosk-active .sticky-header {
+      position: static;
+    }
+
+    .kiosk-active .sticky-header-inner {
+      padding: 0;
     }
 
     .kiosk-active .catalog-section {
@@ -924,6 +930,8 @@ export async function GET(): Promise<Response> {
 </head>
 <body>
   <div id="app" class="app-shell">
+    <div id="stickyHeader" class="sticky-header">
+      <div class="sticky-header-inner">
     <!-- Top Bar -->
     <div class="topbar">
       <div class="brand">
@@ -983,9 +991,11 @@ export async function GET(): Promise<Response> {
       <div id="errorBanner" class="error-banner"></div>
       <div id="iosHint" class="ios-hint">iPad tip: use the physical volume buttons on the side. Add this page to your Home Screen via Share for full-screen mode.</div>
     </div>
+      </div>
+    </div>
 
     <!-- Catalog & Filters -->
-    <div class="catalog-scroll">
+    <div id="catalogScroll" class="catalog-scroll">
     <div class="catalog-section">
       <div class="filters-bar">
         <div class="filter-row">
@@ -1813,6 +1823,7 @@ export async function GET(): Promise<Response> {
           this.className = 'btn ml-8';
           this.textContent = tr('kioskEnter');
         }
+        syncStickyOffset();
       });
 
       document.getElementById('stationGrid').addEventListener('click', function (e) {
@@ -2183,6 +2194,17 @@ export async function GET(): Promise<Response> {
       });
 
       // Init
+      function syncStickyOffset() {
+        var headerEl = document.getElementById('stickyHeader');
+        var catalogEl = document.getElementById('catalogScroll');
+        if (!headerEl || !catalogEl) return;
+        if (state.kioskMode) {
+          catalogEl.style.paddingTop = '0px';
+        } else {
+          catalogEl.style.paddingTop = headerEl.offsetHeight + 'px';
+        }
+      }
+
       function init() {
         var catFilter = document.getElementById('categorySelect');
         var catModal = document.getElementById('stationCategory');
@@ -2220,6 +2242,9 @@ export async function GET(): Promise<Response> {
         window.setInterval(updateClock, 15000);
         renderCounts();
         applyLanguage();
+        syncStickyOffset();
+        window.addEventListener('resize', syncStickyOffset);
+        window.addEventListener('orientationchange', syncStickyOffset);
       }
 
       init();
