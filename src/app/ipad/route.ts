@@ -569,7 +569,7 @@ export async function GET(): Promise<Response> {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.85;
+      opacity: 1;
       pointer-events: none;
     }
 
@@ -579,13 +579,15 @@ export async function GET(): Promise<Response> {
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: rgba(2, 6, 23, 0.42);
+      background-color: rgba(2, 6, 23, 0.12);
       pointer-events: none;
     }
 
     .card-play-icon {
       position: relative;
       z-index: 2;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
 
     .card-play-sq-min {
@@ -1658,7 +1660,7 @@ export async function GET(): Promise<Response> {
             : '';
 
           var bgStyle = s.accentColor === '' ? 'background-color:transparent;' : 'background-color:' + escapeHtml(s.accentColor || '#ffffff') + ';';
-          var txtStyle = (s.accentColor || '#ffffff').toLowerCase() === '#ffffff' ? 'color:#0f172a;' : '';
+          var txtStyle = !faviconUrl && (s.accentColor || '#ffffff').toLowerCase() === '#ffffff' ? 'color:#0f172a;text-shadow:none;' : '';
 
           if (state.viewMode === 'minimal') {
             var minCardClass = isCurrent ? 'station-card station-card-min station-card-active' : 'station-card station-card-min';
