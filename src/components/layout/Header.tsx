@@ -3,12 +3,16 @@
 import {
   BarChart3,
   Download,
+  Globe,
+  Moon,
   Plus,
   Radio,
   Search,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
+import { getTranslations } from '@/lib/i18n';
 import { useRadioStore } from '@/store/useRadioStore';
 
 interface HeaderProps {
@@ -30,6 +34,11 @@ export function Header({
   const setActiveTab = useRadioStore((s) => s.setActiveTab);
   const searchQuery = useRadioStore((s) => s.filters.searchQuery);
   const setSearchQuery = useRadioStore((s) => s.setSearchQuery);
+  const locale = useRadioStore((s) => s.locale);
+  const toggleLocale = useRadioStore((s) => s.toggleLocale);
+  const theme = useRadioStore((s) => s.theme);
+  const toggleTheme = useRadioStore((s) => s.toggleTheme);
+  const t = getTranslations(locale);
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
@@ -44,11 +53,11 @@ export function Header({
               <div className="flex items-center gap-2">
                 <span className="text-lg font-bold tracking-tight text-white">ikho</span>
                 <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">
-                  Live Portal
+                  {t.header.livePortal}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                {totalStationsCount} radios • {favoritesCount} favoris • {customStationsCount} flux perso
+                {t.header.statsSummary(totalStationsCount, favoritesCount, customStationsCount)}
               </p>
             </div>
           </div>
@@ -65,7 +74,19 @@ export function Header({
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Radios</span>
+              <span>{t.header.tabRadios}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('discover')}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                activeTab === 'discover'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span>{t.header.tabDiscover}</span>
             </button>
             <button
               type="button"
@@ -77,7 +98,7 @@ export function Header({
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" />
-              <span>Analytique</span>
+              <span>{t.header.tabAnalytics}</span>
             </button>
           </div>
         </div>
@@ -95,20 +116,45 @@ export function Header({
                   setActiveTab('stations');
                 }
               }}
-              placeholder="Rechercher une radio, un genre, un tag..."
+              placeholder={t.header.searchPlaceholder}
               className="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2 pl-9 pr-8 text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Effacer la recherche"
+                aria-label={t.header.clearSearch}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            title="Switch language (EN / FR)"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-200 hover:border-indigo-500/60 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <span className={locale === 'en' ? 'text-indigo-400' : 'text-slate-500'}>EN</span>
+            <span className="text-slate-600">/</span>
+            <span className={locale === 'fr' ? 'text-indigo-400' : 'text-slate-500'}>FR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? t.header.switchToLight : t.header.switchToDark}
+            aria-label={theme === 'dark' ? t.header.switchToLight : t.header.switchToDark}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 p-2 text-slate-200 hover:border-indigo-500/60 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4 text-indigo-500" />
+            )}
+          </button>
 
           <button
             type="button"
@@ -125,7 +171,7 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Ajouter un flux</span>
+            <span>{t.header.addStream}</span>
           </button>
         </div>
       </div>

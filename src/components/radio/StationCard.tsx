@@ -14,7 +14,9 @@ import {
   Radio,
   Trash2,
 } from 'lucide-react';
-import { useRadioStore } from '@/store/useRadioStore';
+import { getTranslations } from '@/lib/i18n';
+import { getStationFaviconUrl } from '@/lib/station-favicon';
+import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
 import type { CardViewMode, PlaybackStatus, RadioStation } from '@/types/radio';
 
 interface StationCardProps {
@@ -47,18 +49,25 @@ export function StationCard({
   const isPlaying = isCurrent && playbackStatus === 'playing';
   const isLoading = isCurrent && playbackStatus === 'loading';
 
-  const playlists = useRadioStore((s) => s.playlists);
-  const toggleStationInPlaylist = useRadioStore((s) => s.toggleStationInPlaylist);
-  const createPlaylist = useRadioStore((s) => s.createPlaylist);
+  const profiles = useRadioStore((s) => s.profiles);
+  const activeProfileId = useRadioStore((s) => s.activeProfileId);
+  const locale = useRadioStore((s) => s.locale);
+  const toggleStationInProfile = useRadioStore((s) => s.toggleStationInProfile);
+  const createProfile = useRadioStore((s) => s.createProfile);
+  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
+  const t = getTranslations(locale);
 
-  const [isPlaylistMenuOpen, setIsPlaylistMenuOpen] = useState(false);
-  const [quickPlaylistName, setQuickPlaylistName] = useState('');
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [quickProfileName, setQuickProfileName] = useState('');
+  const [faviconFailed, setFaviconFailed] = useState(false);
 
-  const handleQuickCreatePlaylist = (e: React.FormEvent) => {
+  const faviconUrl = faviconFailed ? null : getStationFaviconUrl(station);
+
+  const handleQuickCreateProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickPlaylistName.trim()) return;
-    createPlaylist(quickPlaylistName.trim(), [station.id]);
-    setQuickPlaylistName('');
+    if (!quickProfileName.trim()) return;
+    createProfile(quickProfileName.trim(), [station.id]);
+    setQuickProfileName('');
   };
 
   if (viewMode === 'minimal') {
@@ -76,18 +85,42 @@ export function StationCard({
           className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
         >
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-sm"
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg shadow-sm ${
+              !station.accentColor ? 'border border-slate-700/80' : ''
+            } ${
+              station.accentColor.toLowerCase() === '#ffffff'
+                ? 'text-slate-900'
+                : 'text-white'
+            }`}
             style={{
-              background: `linear-gradient(135deg, ${station.accentColor}, #0f172a)`,
+              background: !station.accentColor
+                ? 'transparent'
+                : station.accentColor.toLowerCase() === '#ffffff'
+                  ? '#ffffff'
+                  : `linear-gradient(135deg, ${station.accentColor}, #0f172a)`,
             }}
           >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-white" />
-            ) : isPlaying ? (
-              <Pause className="h-4 w-4 fill-current text-white" />
-            ) : (
-              <Play className="h-4 w-4 fill-current text-white ml-0.5" />
+            {faviconUrl && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={faviconUrl}
+                  alt=""
+                  onError={() => setFaviconFailed(true)}
+                  className="absolute inset-0 h-full w-full object-cover opacity-85"
+                />
+                <span className="absolute inset-0 bg-slate-950/35 group-hover:bg-slate-950/55 transition-colors" />
+              </>
             )}
+            <span className="relative z-10 flex items-center justify-center">
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-white" />
+              ) : isPlaying ? (
+                <Pause className="h-4 w-4 fill-current text-white" />
+              ) : (
+                <Play className="h-4 w-4 fill-current text-white ml-0.5 drop-shadow" />
+              )}
+            </span>
           </div>
 
           <span className="truncate text-sm font-medium text-white group-hover:text-indigo-300 transition-colors">
@@ -104,12 +137,22 @@ export function StationCard({
 
         <button
           type="button"
+          disabled={isSystemProfile}
           onClick={() => onToggleFavorite(station.id)}
+          title={
+            isSystemProfile
+              ? t.profile.readOnlyFavTooltip
+              : isFavorite
+                ? t.player.removeFromFavorites
+                : t.player.addToFavorites
+          }
           aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-          className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-            isFavorite
-              ? 'text-rose-400 hover:bg-rose-500/15'
-              : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
+          className={`rounded-lg p-1.5 transition-colors ${
+            isSystemProfile
+              ? 'opacity-50 cursor-not-allowed text-slate-500'
+              : isFavorite
+                ? 'text-rose-400 hover:bg-rose-500/15 cursor-pointer'
+                : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300 cursor-pointer'
           }`}
         >
           <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -134,21 +177,51 @@ export function StationCard({
           className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
         >
           <div
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold text-white shadow-md transition-transform group-hover:scale-105"
+            className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl font-bold shadow-md transition-transform group-hover:scale-105 ${
+              !station.accentColor ? 'border border-slate-700/80' : ''
+            } ${
+              station.accentColor.toLowerCase() === '#ffffff'
+                ? 'text-slate-900'
+                : 'text-white'
+            }`}
             style={{
-              background: `linear-gradient(135deg, ${station.accentColor}, #0f172a)`,
+              background: !station.accentColor
+                ? 'transparent'
+                : station.accentColor.toLowerCase() === '#ffffff'
+                  ? '#ffffff'
+                  : `linear-gradient(135deg, ${station.accentColor}, #0f172a)`,
             }}
           >
+            {faviconUrl && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={faviconUrl}
+                  alt=""
+                  onError={() => setFaviconFailed(true)}
+                  className="absolute inset-0 h-full w-full object-cover opacity-90"
+                />
+                <span
+                  className={`absolute inset-0 transition-opacity ${
+                    isPlaying || isLoading
+                      ? 'bg-slate-950/55 opacity-100'
+                      : 'bg-slate-950/55 opacity-0 group-hover:opacity-100'
+                  }`}
+                />
+              </>
+            )}
             {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-white" />
+              <Loader2 className="relative z-10 h-4 w-4 animate-spin text-white" />
             ) : isPlaying ? (
-              <Pause className="h-4 w-4 fill-current text-white" />
+              <Pause className="relative z-10 h-4 w-4 fill-current text-white" />
             ) : (
               <>
-                <span className="text-xs tracking-tight group-hover:opacity-0 transition-opacity">
-                  {station.name.slice(0, 2).toUpperCase()}
-                </span>
-                <Play className="absolute h-4 w-4 fill-current text-white opacity-0 group-hover:opacity-100 transition-opacity ml-0.5" />
+                {!faviconUrl && (
+                  <span className="text-xs tracking-tight group-hover:opacity-0 transition-opacity">
+                    {station.name.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <Play className="relative z-10 h-4 w-4 fill-current text-white opacity-0 group-hover:opacity-100 transition-opacity ml-0.5 drop-shadow" />
               </>
             )}
           </div>
@@ -244,11 +317,11 @@ export function StationCard({
             )}
             <button
               type="button"
-              onClick={() => setIsPlaylistMenuOpen((prev) => !prev)}
-              title="Ajouter ou retirer d'une playlist"
-              aria-label="Gérer les playlists de cette station"
+              onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+              title="Ajouter ou retirer d'un profil"
+              aria-label="Gérer les profils de cette station"
               className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-                isPlaylistMenuOpen
+                isProfileMenuOpen
                   ? 'bg-indigo-600/20 text-indigo-300'
                   : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
@@ -257,12 +330,22 @@ export function StationCard({
             </button>
             <button
               type="button"
+              disabled={isSystemProfile}
               onClick={() => onToggleFavorite(station.id)}
+              title={
+                isSystemProfile
+                  ? t.profile.readOnlyFavTooltip
+                  : isFavorite
+                    ? t.player.removeFromFavorites
+                    : t.player.addToFavorites
+              }
               aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-              className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-                isFavorite
-                  ? 'text-rose-400 hover:bg-rose-500/15'
-                  : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
+              className={`rounded-lg p-1.5 transition-colors ${
+                isSystemProfile
+                  ? 'opacity-50 cursor-not-allowed text-slate-500'
+                  : isFavorite
+                    ? 'text-rose-400 hover:bg-rose-500/15 cursor-pointer'
+                    : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300 cursor-pointer'
               }`}
             >
               <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -271,51 +354,51 @@ export function StationCard({
         </div>
       </div>
 
-      {/* Inline Playlist Assignment Menu */}
-      {isPlaylistMenuOpen && (
+      {/* Inline Profile Assignment Menu */}
+      {isProfileMenuOpen && (
         <div className="mt-3 rounded-xl border border-indigo-500/40 bg-slate-950/95 p-3 space-y-2">
           <div className="flex items-center justify-between text-[11px] font-semibold text-indigo-300">
-            <span>Ajouter à une playlist</span>
+            <span>{t.profile.addToProfile}</span>
             <button
               type="button"
-              onClick={() => setIsPlaylistMenuOpen(false)}
+              onClick={() => setIsProfileMenuOpen(false)}
               className="text-slate-400 hover:text-white cursor-pointer"
             >
-              Fermer
+              {t.common.close}
             </button>
           </div>
-          {playlists.length === 0 ? (
+          {profiles.length === 0 ? (
             <p className="text-[11px] text-slate-500">
-              Aucune playlist personnalisée. Créez-en une ci-dessous :
+              {t.profile.noCustomProfiles}
             </p>
           ) : (
             <div className="max-h-32 space-y-1 overflow-y-auto">
-              {playlists.map((pl) => {
-                const isInPlaylist = pl.stationIds.includes(station.id);
+              {profiles.map((prof) => {
+                const isInProfile = prof.stationIds.includes(station.id);
                 return (
                   <button
-                    key={pl.id}
+                    key={prof.id}
                     type="button"
-                    onClick={() => toggleStationInPlaylist(pl.id, station.id)}
+                    onClick={() => toggleStationInProfile(prof.id, station.id)}
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
-                      isInPlaylist
+                      isInProfile
                         ? 'bg-indigo-600/25 text-indigo-200 border border-indigo-500/40'
                         : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
                     }`}
                   >
-                    <span className="truncate">{pl.name}</span>
-                    {isInPlaylist && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
+                    <span className="truncate">{prof.name}</span>
+                    {isInProfile && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
                   </button>
                 );
               })}
             </div>
           )}
-          <form onSubmit={handleQuickCreatePlaylist} className="flex items-center gap-1.5 pt-1">
+          <form onSubmit={handleQuickCreateProfile} className="flex items-center gap-1.5 pt-1">
             <input
               type="text"
-              value={quickPlaylistName}
-              onChange={(e) => setQuickPlaylistName(e.target.value)}
-              placeholder="Nouvelle playlist..."
+              value={quickProfileName}
+              onChange={(e) => setQuickProfileName(e.target.value)}
+              placeholder={t.profile.newProfileInlinePlaceholder}
               className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
             />
             <button
@@ -323,7 +406,7 @@ export function StationCard({
               className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 cursor-pointer"
             >
               <Plus className="h-3 w-3" />
-              <span>Créer</span>
+              <span>{t.common.create}</span>
             </button>
           </form>
         </div>

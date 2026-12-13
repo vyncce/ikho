@@ -1,20 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Keyboard } from 'lucide-react';
 import { ListeningAnalytics } from '@/components/analytics/ListeningAnalytics';
 import { Header } from '@/components/layout/Header';
 import { PlayerDock } from '@/components/player/PlayerDock';
 import { AddStationModal } from '@/components/radio/AddStationModal';
+import { DiscoverStations } from '@/components/radio/DiscoverStations';
 import { ImportExportModal } from '@/components/radio/ImportExportModal';
-import { PlaylistBar } from '@/components/radio/PlaylistBar';
+import { ProfileBar } from '@/components/radio/ProfileBar';
 import { StationGrid } from '@/components/radio/StationGrid';
 import { useAudioEngine } from '@/hooks/useAudioEngine';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { getTranslations } from '@/lib/i18n';
 import {
   getAllStations,
-  getSystemPlaylist,
-  SYSTEM_PLAYLIST_ID,
+  getSystemProfile,
+  SYSTEM_PROFILE_ID,
   useRadioStore,
 } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
@@ -22,22 +24,41 @@ import type { RadioStation } from '@/types/radio';
 export function RadioPortalClient() {
   const customStations = useRadioStore((s) => s.customStations);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
-  const playlists = useRadioStore((s) => s.playlists);
-  const activePlaylistId = useRadioStore((s) => s.activePlaylistId);
+  const profiles = useRadioStore((s) => s.profiles);
+  const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const currentStationId = useRadioStore((s) => s.currentStationId);
   const activeTab = useRadioStore((s) => s.activeTab);
   const filters = useRadioStore((s) => s.filters);
   const listeningHistory = useRadioStore((s) => s.listeningHistory);
+  const locale = useRadioStore((s) => s.locale);
+  const theme = useRadioStore((s) => s.theme);
+  const t = getTranslations(locale);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.style.colorScheme = 'light';
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    }
+  }, [theme]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
 
   const allStations = getAllStations(customStations);
-  const activePlaylist =
-    activePlaylistId === SYSTEM_PLAYLIST_ID
-      ? getSystemPlaylist()
-      : playlists.find((p) => p.id === activePlaylistId) ?? getSystemPlaylist();
+  const activeProfile =
+    activeProfileId === SYSTEM_PROFILE_ID
+      ? getSystemProfile()
+      : profiles.find((p) => p.id === activeProfileId) ?? getSystemProfile();
+  const profileStationsCount = allStations.filter((s) =>
+    activeProfile.stationIds.includes(s.id)
+  ).length;
 
   // Aggregate total listened minutes per station
   const stationMinutesMap: Record<string, number> = {};
@@ -54,7 +75,7 @@ export function RadioPortalClient() {
   const filteredStations = allStations
     .filter((station) => {
       if (filters.selectedOrigin !== 'CUSTOM') {
-        if (!activePlaylist.stationIds.includes(station.id)) {
+        if (!activeProfile.stationIds.includes(station.id)) {
           return false;
         }
       }
@@ -62,9 +83,6 @@ export function RadioPortalClient() {
         return false;
       }
       if (filters.selectedOrigin === 'CUSTOM' && !station.isCustom) {
-        return false;
-      }
-      if (filters.selectedOrigin === 'BUILT_IN' && station.isCustom) {
         return false;
       }
       if (
@@ -152,35 +170,35 @@ export function RadioPortalClient() {
         <div className="hidden md:flex items-center justify-between rounded-xl border border-slate-800/70 bg-slate-900/40 px-4 py-2 text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <Keyboard className="h-3.5 w-3.5 text-indigo-400" />
-            <span>Raccourcis rapides :</span>
+            <span>{t.shortcuts.quickShortcuts}</span>
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-slate-700">
-              Espace
+              Space
             </kbd>
-            <span>Lecture/Pause</span>
+            <span>{t.shortcuts.playPause}</span>
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-slate-700">
               ← / →
             </kbd>
-            <span>Zapping stations</span>
+            <span>{t.shortcuts.zapStations}</span>
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-slate-700">
               ↑ / ↓
             </kbd>
-            <span>Volume</span>
+            <span>{t.shortcuts.volume}</span>
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-slate-700">
               M
             </kbd>
-            <span>Muet</span>
+            <span>{t.shortcuts.mute}</span>
           </div>
           <div className="text-[11px] text-slate-500">
-            Persistance locale active (localStorage • Zustand v5)
+            {t.shortcuts.localPersistence}
           </div>
         </div>
 
         {activeTab === 'stations' ? (
           <div className="space-y-4">
-            <PlaylistBar />
+            <ProfileBar />
             <StationGrid
               stations={filteredStations}
-              allStationsCount={allStations.length}
+              allStationsCount={profileStationsCount}
               customCount={customStations.length}
               favoritesCount={favoriteIds.length}
               stationMinutesMap={stationMinutesMap}
@@ -188,6 +206,8 @@ export function RadioPortalClient() {
               onEditStation={handleOpenEditModal}
             />
           </div>
+        ) : activeTab === 'discover' ? (
+          <DiscoverStations allStations={allStations} />
         ) : (
           <ListeningAnalytics allStations={allStations} />
         )}

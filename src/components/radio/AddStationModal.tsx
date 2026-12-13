@@ -11,7 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import { STATION_CATEGORIES } from '@/data/default-stations';
+import { getTranslations } from '@/lib/i18n';
 import { inferStreamCodec } from '@/lib/m3u-parser';
+import { getStationFaviconUrl } from '@/lib/station-favicon';
 import { useRadioStore } from '@/store/useRadioStore';
 import type {
   NewStationInput,
@@ -35,6 +37,7 @@ const COLOR_OPTIONS = [
   '#8b5cf6',
   '#f43f5e',
   '#3b82f6',
+  '#ffffff',
 ];
 
 export function AddStationModal({
@@ -45,10 +48,14 @@ export function AddStationModal({
   const addCustomStation = useRadioStore((s) => s.addCustomStation);
   const updateCustomStation = useRadioStore((s) => s.updateCustomStation);
   const selectStation = useRadioStore((s) => s.selectStation);
+  const locale = useRadioStore((s) => s.locale);
+  const t = getTranslations(locale);
 
   const [name, setName] = useState(editingStation?.name ?? '');
   const [streamUrl, setStreamUrl] = useState(editingStation?.streamUrl ?? '');
   const [websiteUrl, setWebsiteUrl] = useState(editingStation?.websiteUrl ?? '');
+  const [logoUrl, setLogoUrl] = useState(editingStation?.logoUrl ?? '');
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
   const [category, setCategory] = useState<StationCategory>(
     editingStation?.category ?? 'Eclectic'
   );
@@ -165,6 +172,7 @@ export function AddStationModal({
       name: trimmedName,
       streamUrl: trimmedUrl,
       websiteUrl: websiteUrl.trim() || undefined,
+      logoUrl: logoUrl.trim() || undefined,
       category,
       tags: cleanTags.length > 0 ? cleanTags : ['Custom'],
       country: country.trim() || 'International',
@@ -368,7 +376,7 @@ export function AddStationModal({
 
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1">
-                Site web officiel (optionnel)
+                {t.addModal.websiteLabel}
               </label>
               <input
                 type="url"
@@ -377,6 +385,79 @@ export function AddStationModal({
                 placeholder="https://..."
                 className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                {t.addModal.faviconLabel}
+              </label>
+              <div className="flex items-center gap-2.5">
+                {(() => {
+                  const rawPreview = getStationFaviconUrl({
+                    logoUrl: logoUrl.trim() || undefined,
+                    websiteUrl: websiteUrl.trim() || undefined,
+                  });
+                  const previewUrl =
+                    rawPreview && rawPreview !== failedPreviewUrl ? rawPreview : null;
+                  return (
+                    <div
+                      className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700 font-bold shadow-sm ${
+                        accentColor.toLowerCase() === '#ffffff'
+                          ? 'text-slate-900'
+                          : 'text-white'
+                      }`}
+                      style={{
+                        background: !accentColor
+                          ? 'transparent'
+                          : accentColor.toLowerCase() === '#ffffff'
+                            ? '#ffffff'
+                            : `linear-gradient(135deg, ${accentColor}, #0f172a)`,
+                      }}
+                    >
+                      {previewUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={previewUrl}
+                          alt=""
+                          onError={() => setFailedPreviewUrl(rawPreview)}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs">
+                          {(name.trim() || 'IK').slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
+                <input
+                  type="url"
+                  value={logoUrl}
+                  onChange={(e) => {
+                    setLogoUrl(e.target.value);
+                    setFailedPreviewUrl(null);
+                  }}
+                  placeholder={t.addModal.faviconPlaceholder}
+                  className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={!websiteUrl.trim()}
+                  onClick={() => {
+                    const autoUrl = getStationFaviconUrl({
+                      websiteUrl: websiteUrl.trim(),
+                    });
+                    if (autoUrl) {
+                      setLogoUrl(autoUrl);
+                      setFailedPreviewUrl(null);
+                    }
+                  }}
+                  title={t.addModal.websiteLabel}
+                  className="shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  {t.addModal.faviconAuto}
+                </button>
+              </div>
             </div>
 
             <div className="sm:col-span-2">
@@ -408,21 +489,36 @@ export function AddStationModal({
             <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-1">
               <div>
                 <span className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Couleur d’accentuation
+                  {t.addModal.accentColorLabel}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAccentColor('')}
+                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                      accentColor === ''
+                        ? 'border-indigo-500 bg-indigo-600/25 text-indigo-200'
+                        : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+                    }`}
+                  >
+                    {t.addModal.accentColorNone}
+                  </button>
                   {COLOR_OPTIONS.map((color) => (
                     <button
                       key={color}
                       type="button"
                       onClick={() => setAccentColor(color)}
-                      className={`h-6 w-6 rounded-full transition-transform cursor-pointer ${
-                        accentColor === color
-                          ? 'scale-125 ring-2 ring-white ring-offset-2 ring-offset-slate-900'
-                          : ' opacity-75 hover:opacity-100'
+                      className={`h-6 w-6 rounded-full border border-slate-600 transition-transform cursor-pointer ${
+                        accentColor.toLowerCase() === color.toLowerCase()
+                          ? 'scale-125 ring-2 ring-indigo-400 ring-offset-2 ring-offset-slate-900'
+                          : ' opacity-80 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: color }}
-                      aria-label={`Choisir la couleur ${color}`}
+                      aria-label={
+                        color === '#ffffff'
+                          ? t.addModal.accentColorWhite
+                          : `Color ${color}`
+                      }
                     />
                   ))}
                 </div>

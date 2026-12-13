@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ikho — Portail Radio Web & Gestionnaire de Flux',
+  title: 'ikho — Web Radio Portal & Stream Manager',
   description:
-    'Portail haute fidélité pour écouter vos radios en ligne préférées, gérer vos flux personnalisés (MP3, AAC, HLS .m3u8) et exporter vos playlists M3U8 & PDF.',
+    'High-fidelity web radio portal to listen to online stations, manage custom streams (MP3, AAC, HLS .m3u8), switch profiles, and export M3U8 & PDF playlists.',
 };
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="dark">
+    <html lang="en" className="dark">
       <body className="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
         {children}
       </body>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import {
   AlertCircle,
   ExternalLink,
@@ -14,7 +15,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { SpectrumVisualizer } from '@/components/player/SpectrumVisualizer';
-import { useRadioStore } from '@/store/useRadioStore';
+import { getTranslations } from '@/lib/i18n';
+import { getStationFaviconUrl } from '@/lib/station-favicon';
+import { SYSTEM_PROFILE_ID, useRadioStore } from '@/store/useRadioStore';
 import type { RadioStation } from '@/types/radio';
 
 interface PlayerDockProps {
@@ -36,12 +39,17 @@ export function PlayerDock({
   const isMuted = useRadioStore((s) => s.isMuted);
   const visualizerMode = useRadioStore((s) => s.visualizerMode);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
+  const activeProfileId = useRadioStore((s) => s.activeProfileId);
+  const locale = useRadioStore((s) => s.locale);
+  const isSystemProfile = activeProfileId === SYSTEM_PROFILE_ID;
+  const t = getTranslations(locale);
   const selectStation = useRadioStore((s) => s.selectStation);
   const toggleFavorite = useRadioStore((s) => s.toggleFavorite);
   const setVolume = useRadioStore((s) => s.setVolume);
   const toggleMute = useRadioStore((s) => s.toggleMute);
   const playNextStation = useRadioStore((s) => s.playNextStation);
   const playPreviousStation = useRadioStore((s) => s.playPreviousStation);
+  const [failedFaviconUrl, setFailedFaviconUrl] = useState<string | null>(null);
 
   if (!currentStation) {
     return null;
@@ -50,6 +58,9 @@ export function PlayerDock({
   const isFavorite = favoriteIds.includes(currentStation.id);
   const isPlaying = playbackStatus === 'playing';
   const isLoading = playbackStatus === 'loading';
+  const rawFaviconUrl = getStationFaviconUrl(currentStation);
+  const faviconUrl =
+    rawFaviconUrl && rawFaviconUrl !== failedFaviconUrl ? rawFaviconUrl : null;
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-800/80 bg-slate-950/90 backdrop-blur-xl shadow-2xl">
@@ -65,7 +76,7 @@ export function PlayerDock({
             className="ml-3 inline-flex items-center gap-1 rounded bg-rose-800/80 px-2.5 py-0.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3 w-3" />
-            Réessayer
+            {t.common.retry}
           </button>
         </div>
       )}
@@ -74,14 +85,36 @@ export function PlayerDock({
         {/* Left: Station Identity */}
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <div
-            className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-bold text-white shadow-lg"
+            className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-bold shadow-lg ${
+              !currentStation.accentColor ? 'border border-slate-700/80' : ''
+            } ${
+              currentStation.accentColor.toLowerCase() === '#ffffff'
+                ? 'text-slate-900'
+                : 'text-white'
+            }`}
             style={{
-              background: `linear-gradient(135deg, ${currentStation.accentColor}, #1e1b4b)`,
+              background: !currentStation.accentColor
+                ? 'transparent'
+                : currentStation.accentColor.toLowerCase() === '#ffffff'
+                  ? '#ffffff'
+                  : `linear-gradient(135deg, ${currentStation.accentColor}, #1e1b4b)`,
             }}
           >
-            <span className="text-sm tracking-tight">
-              {currentStation.name.slice(0, 2).toUpperCase()}
-            </span>
+            {faviconUrl ? (
+              <div className="h-full w-full overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={faviconUrl}
+                  alt={currentStation.name}
+                  onError={() => setFailedFaviconUrl(rawFaviconUrl)}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <span className="text-sm tracking-tight">
+                {currentStation.name.slice(0, 2).toUpperCase()}
+              </span>
+            )}
             {isPlaying && (
               <span className="absolute -right-1 -top-1 flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -124,12 +157,22 @@ export function PlayerDock({
 
           <button
             type="button"
+            disabled={isSystemProfile}
             onClick={() => toggleFavorite(currentStation.id)}
-            aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-            className={`rounded-lg p-2 transition-colors cursor-pointer ${
-              isFavorite
-                ? 'text-rose-400 hover:bg-rose-500/10'
-                : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+            title={
+              isSystemProfile
+                ? t.profile.readOnlyFavTooltip
+                : isFavorite
+                  ? t.player.removeFromFavorites
+                  : t.player.addToFavorites
+            }
+            aria-label={isFavorite ? t.player.removeFromFavorites : t.player.addToFavorites}
+            className={`rounded-lg p-2 transition-colors ${
+              isSystemProfile
+                ? 'opacity-50 cursor-not-allowed text-slate-500'
+                : isFavorite
+                  ? 'text-rose-400 hover:bg-rose-500/10 cursor-pointer'
+                  : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 cursor-pointer'
             }`}
           >
             <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -142,7 +185,7 @@ export function PlayerDock({
             <button
               type="button"
               onClick={() => playPreviousStation(filteredStations)}
-              title="Station précédente (Flèche gauche)"
+              title={t.player.prevStation}
               className="rounded-lg p-2 text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
             >
               <SkipBack className="h-4 w-4" />
@@ -151,7 +194,7 @@ export function PlayerDock({
             <button
               type="button"
               onClick={() => selectStation(currentStation.id)}
-              title="Lecture / Pause (Espace)"
+              title={isPlaying ? t.player.pause : t.player.play}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 active:scale-95 transition-all cursor-pointer"
             >
               {isLoading ? (
@@ -166,7 +209,7 @@ export function PlayerDock({
             <button
               type="button"
               onClick={() => playNextStation(filteredStations)}
-              title="Station suivante (Flèche droite)"
+              title={t.player.nextStation}
               className="rounded-lg p-2 text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
             >
               <SkipForward className="h-4 w-4" />
@@ -191,7 +234,7 @@ export function PlayerDock({
             <button
               type="button"
               onClick={toggleMute}
-              title="Muet (Touche M)"
+              title={isMuted ? t.player.unmute : t.player.mute}
               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 transition-colors cursor-pointer"
             >
               {isMuted || volume === 0 ? (
