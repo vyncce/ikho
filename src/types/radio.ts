@@ -69,3 +69,5 @@ export interface RadioPlaylist {
   isSystem: boolean;
   createdAt?: string;
 }
+
+export type CardViewMode = 'standard' | 'minimal';

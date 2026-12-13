@@ -466,32 +466,24 @@ export async function GET(): Promise<Response> {
 
     /* Station Grid (2 columns on iPad landscape/portrait via inline-block/float-free flex) */
     .station-grid {
-      display: -webkit-flex;
-      display: flex;
-      -webkit-flex-wrap: wrap;
-      flex-wrap: wrap;
-      margin-left: -6px;
-      margin-right: -6px;
+      display: block;
     }
 
     .station-col {
-      width: 50%;
-      padding: 0 6px 12px 6px;
-    }
-
-    @media (max-width: 640px) {
-      .station-col {
-        width: 100%;
-      }
+      width: 100%;
+      padding: 0 0 8px 0;
     }
 
     .station-card {
       background-color: #0f172a;
       border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px;
-      height: 100%;
+      border-radius: 12px;
+      padding: 10px 14px;
       position: relative;
+    }
+
+    .station-card-min {
+      padding: 8px 12px;
     }
 
     .station-card-active {
@@ -499,25 +491,93 @@ export async function GET(): Promise<Response> {
       background-color: #17152b;
     }
 
-    .card-top {
+    .card-row-main {
       display: -webkit-flex;
       display: flex;
-      -webkit-align-items: flex-start;
-      align-items: flex-start;
+      -webkit-align-items: center;
+      align-items: center;
       -webkit-justify-content: space-between;
       justify-content: space-between;
-      margin-bottom: 8px;
     }
 
-    .card-title-wrap {
-      padding-right: 8px;
+    .card-row-left {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-flex: 1 1 auto;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-right: 10px;
+    }
+
+    .card-play-sq {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 12px;
+      cursor: pointer;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
+      text-align: center;
+      line-height: 38px;
+      padding: 0;
+    }
+
+    .card-play-sq-min {
+      width: 34px;
+      height: 34px;
+      line-height: 32px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-right: 10px;
+    }
+
+    .card-play-sq-active {
+      background-color: #ec4899;
+      border-color: #ec4899;
+    }
+
+    .card-text-col {
+      min-width: 0;
+      -webkit-flex: 1 1 auto;
+      flex: 1 1 auto;
+    }
+
+    .card-title-line {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       color: #ffffff;
-      margin: 0 0 3px 0;
+      margin: 0 8px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #34d399;
+      background-color: #064e3b;
+      border: 1px solid #059669;
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-right: 8px;
     }
 
     .card-meta {
@@ -526,24 +586,12 @@ export async function GET(): Promise<Response> {
     }
 
     .card-desc {
-      font-size: 13px;
+      font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.35;
-      margin: 0 0 12px 0;
-    }
-
-    .card-actions {
-      display: -webkit-flex;
-      display: flex;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-    }
-
-    .card-btn-play {
-      padding: 9px 16px;
-      font-size: 14px;
+      margin: 3px 0 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-right-actions {
@@ -551,6 +599,8 @@ export async function GET(): Promise<Response> {
       display: flex;
       -webkit-align-items: center;
       align-items: center;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -817,6 +867,7 @@ export async function GET(): Promise<Response> {
           <select id="categorySelect" class="select-input">
             <option value="ALL">Toutes catégories</option>
           </select>
+          <button id="viewModeBtn" type="button" class="btn" style="margin-bottom:8px;">Vue : Standard</button>
         </div>
         <div class="tabs-row">
           <button type="button" class="tab-btn tab-btn-active" data-origin="ALL">Toutes (<span id="countAll">0</span>)</button>
@@ -930,6 +981,7 @@ export async function GET(): Promise<Response> {
       var STORAGE_LAST_KEY = 'ikho_ipad_last_station_v1';
       var STORAGE_PLAYLISTS_KEY = 'ikho_ipad_playlists_v1';
       var STORAGE_ACTIVE_PL_KEY = 'ikho_ipad_active_playlist_v1';
+      var STORAGE_VIEW_KEY = 'ikho_ipad_view_mode_v1';
       var SYSTEM_PLAYLIST_ID = 'system';
 
       var state = {
@@ -937,6 +989,7 @@ export async function GET(): Promise<Response> {
         favoriteIds: [],
         playlists: [],
         activePlaylistId: SYSTEM_PLAYLIST_ID,
+        viewMode: 'standard', // standard | minimal
         currentStationId: null,
         playbackStatus: 'idle', // idle | loading | playing | paused | error
         errorMessage: '',
@@ -1312,6 +1365,17 @@ export async function GET(): Promise<Response> {
         container.innerHTML = html;
       }
 
+      function renderViewModeBtn() {
+        var btn = document.getElementById('viewModeBtn');
+        if (state.viewMode === 'minimal') {
+          btn.className = 'btn btn-active';
+          btn.textContent = 'Vue : Minimaliste';
+        } else {
+          btn.className = 'btn';
+          btn.textContent = 'Vue : Standard';
+        }
+      }
+
       function renderGrid() {
         var grid = document.getElementById('stationGrid');
         var list = getFilteredStations();
@@ -1325,33 +1389,56 @@ export async function GET(): Promise<Response> {
         for (var i = 0; i < list.length; i++) {
           var s = list[i];
           var isCurrent = s.id === state.currentStationId;
+          var isPlayingNow = isCurrent && state.playbackStatus === 'playing';
+          var isLoadingNow = isCurrent && state.playbackStatus === 'loading';
           var fav = isFavorite(s.id);
-          var cardClass = isCurrent ? 'station-card station-card-active' : 'station-card';
           var favClass = fav ? 'icon-btn icon-btn-fav' : 'icon-btn';
-          var playLabel = (isCurrent && (state.playbackStatus === 'playing' || state.playbackStatus === 'loading')) ? 'En cours' : 'Écouter';
+          var playSymbol = isPlayingNow ? '&#10074;&#10074;' : (isLoadingNow ? '&hellip;' : '&#9654;');
+          var liveBadge = isPlayingNow ? '<span class="live-badge">LIVE</span>' : '';
 
-          html += '<div class="station-col">' +
-            '<div class="' + cardClass + '">' +
-              '<div class="card-top">' +
-                '<div class="card-title-wrap">' +
-                  '<h3 class="card-title">' +
-                    '<span class="accent-pill" style="background-color:' + escapeHtml(s.accentColor || '#ec4899') + '"></span>' +
-                    escapeHtml(s.name) +
-                  '</h3>' +
-                  '<div class="card-meta">' + escapeHtml(s.category) + ' &bull; ' + escapeHtml(s.country) + ' &bull; ' + escapeHtml((s.codec || 'stream').toUpperCase()) + (s.isCustom ? ' &bull; Perso' : '') + '</div>' +
+          if (state.viewMode === 'minimal') {
+            var minCardClass = isCurrent ? 'station-card station-card-min station-card-active' : 'station-card station-card-min';
+            var minPlayClass = isCurrent ? 'card-play-sq card-play-sq-min card-play-sq-active' : 'card-play-sq card-play-sq-min';
+            html += '<div class="station-col">' +
+              '<div class="' + minCardClass + '">' +
+                '<div class="card-row-main">' +
+                  '<div class="card-row-left">' +
+                    '<button type="button" class="' + minPlayClass + '" style="background-color:' + escapeHtml(s.accentColor || '#ec4899') + '" data-action="play" data-id="' + escapeHtml(s.id) + '">' + playSymbol + '</button>' +
+                    '<h3 class="card-title">' + escapeHtml(s.name) + '</h3>' +
+                    liveBadge +
+                  '</div>' +
+                  '<div class="card-right-actions">' +
+                    '<button type="button" class="' + favClass + '" data-action="fav" data-id="' + escapeHtml(s.id) + '">&#9733;</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
-              '<p class="card-desc">' + escapeHtml(s.description || 'Flux radio en direct.') + '</p>' +
-              '<div class="card-actions">' +
-                '<button type="button" class="btn ' + (isCurrent ? 'btn-primary' : '') + ' card-btn-play" data-action="play" data-id="' + escapeHtml(s.id) + '">' + playLabel + '</button>' +
-                '<div class="card-right-actions">' +
-                  (s.isCustom ? '<button type="button" class="icon-btn" data-action="edit" data-id="' + escapeHtml(s.id) + '">Éditer</button>' : '') +
-                  '<button type="button" class="icon-btn" data-action="playlist" data-id="' + escapeHtml(s.id) + '">+ PL</button>' +
-                  '<button type="button" class="' + favClass + '" data-action="fav" data-id="' + escapeHtml(s.id) + '">&#9733;</button>' +
+            '</div>';
+          } else {
+            var stdCardClass = isCurrent ? 'station-card station-card-active' : 'station-card';
+            var stdPlayClass = isCurrent ? 'card-play-sq card-play-sq-active' : 'card-play-sq';
+            html += '<div class="station-col">' +
+              '<div class="' + stdCardClass + '">' +
+                '<div class="card-row-main">' +
+                  '<div class="card-row-left">' +
+                    '<button type="button" class="' + stdPlayClass + '" style="background-color:' + escapeHtml(s.accentColor || '#ec4899') + '" data-action="play" data-id="' + escapeHtml(s.id) + '">' + playSymbol + '</button>' +
+                    '<div class="card-text-col">' +
+                      '<div class="card-title-line">' +
+                        '<h3 class="card-title">' + escapeHtml(s.name) + '</h3>' +
+                        liveBadge +
+                        '<span class="card-meta">' + escapeHtml(s.category) + ' &bull; ' + escapeHtml(s.country) + ' &bull; ' + escapeHtml((s.codec || 'stream').toUpperCase()) + (s.isCustom ? ' &bull; Perso' : '') + '</span>' +
+                      '</div>' +
+                      '<p class="card-desc">' + escapeHtml(s.description || 'Flux radio en direct.') + '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="card-right-actions">' +
+                    (s.isCustom ? '<button type="button" class="icon-btn" data-action="edit" data-id="' + escapeHtml(s.id) + '">Éditer</button>' : '') +
+                    '<button type="button" class="icon-btn" data-action="playlist" data-id="' + escapeHtml(s.id) + '">+ PL</button>' +
+                    '<button type="button" class="' + favClass + '" data-action="fav" data-id="' + escapeHtml(s.id) + '">&#9733;</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
-            '</div>' +
-          '</div>';
+            '</div>';
+          }
         }
         grid.innerHTML = html;
       }
@@ -1510,6 +1597,13 @@ export async function GET(): Promise<Response> {
         state.assigningStationId = null;
         document.getElementById('playlistAssignModal').style.display = 'none';
       }
+
+      document.getElementById('viewModeBtn').addEventListener('click', function () {
+        state.viewMode = state.viewMode === 'minimal' ? 'standard' : 'minimal';
+        writeStorage(STORAGE_VIEW_KEY, state.viewMode);
+        renderViewModeBtn();
+        renderGrid();
+      });
 
       document.getElementById('playlistPills').addEventListener('click', function (e) {
         var target = e.target;
@@ -1768,6 +1862,8 @@ export async function GET(): Promise<Response> {
         state.playlists = readStorage(STORAGE_PLAYLISTS_KEY, []);
         var savedPl = readStorage(STORAGE_ACTIVE_PL_KEY, SYSTEM_PLAYLIST_ID);
         state.activePlaylistId = savedPl || SYSTEM_PLAYLIST_ID;
+        var savedView = readStorage(STORAGE_VIEW_KEY, 'standard');
+        state.viewMode = savedView === 'minimal' ? 'minimal' : 'standard';
         var lastId = readStorage(STORAGE_LAST_KEY, null);
         if (lastId && findStationById(lastId)) {
           state.currentStationId = lastId;
@@ -1777,6 +1873,7 @@ export async function GET(): Promise<Response> {
         window.setInterval(updateClock, 15000);
         renderCounts();
         renderPlaylistsBar();
+        renderViewModeBtn();
         renderPlayer();
         renderGrid();
       }

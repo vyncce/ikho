@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { DEFAULT_STATIONS } from '@/data/default-stations';
 import type {
+  CardViewMode,
   DailyStationStat,
   FilterState,
   NewStationInput,
@@ -29,6 +30,7 @@ interface RadioState {
   favoriteIds: string[];
   playlists: RadioPlaylist[];
   activePlaylistId: string;
+  cardViewMode: CardViewMode;
   currentStationId: string | null;
   volume: number;
   isMuted: boolean;
@@ -81,6 +83,7 @@ interface RadioState {
   setSelectedCountry: (country: string | 'ALL') => void;
   setSortBy: (sortBy: FilterState['sortBy']) => void;
   resetFilters: () => void;
+  toggleCardViewMode: () => void;
 }
 
 const DEFAULT_FILTERS: FilterState = {
@@ -106,6 +109,7 @@ export const useRadioStore = create<RadioState>()(
       favoriteIds: ['fip-national', 'somafm-groove-salad', 'tsf-jazz', 'radio-nova'],
       playlists: [],
       activePlaylistId: SYSTEM_PLAYLIST_ID,
+      cardViewMode: 'standard',
       currentStationId: 'fip-national',
       volume: 0.8,
       isMuted: false,
@@ -458,6 +462,12 @@ export const useRadioStore = create<RadioState>()(
       resetFilters: () => {
         set({ filters: DEFAULT_FILTERS });
       },
+
+      toggleCardViewMode: () => {
+        set((state) => ({
+          cardViewMode: state.cardViewMode === 'standard' ? 'minimal' : 'standard',
+        }));
+      },
     }),
     {
       name: 'ikho-radio-storage-v1',
@@ -467,6 +477,7 @@ export const useRadioStore = create<RadioState>()(
         favoriteIds: state.favoriteIds,
         playlists: state.playlists,
         activePlaylistId: state.activePlaylistId,
+        cardViewMode: state.cardViewMode,
         currentStationId: state.currentStationId,
         volume: state.volume,
         isMuted: state.isMuted,

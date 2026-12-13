@@ -4,9 +4,11 @@ import {
   Filter,
   Heart,
   Layers,
+  List,
   Plus,
   Radio,
   RotateCcw,
+  Rows3,
   Sparkles,
 } from 'lucide-react';
 import { STATION_CATEGORIES } from '@/data/default-stations';
@@ -37,6 +39,7 @@ export function StationGrid({
   const playbackStatus = useRadioStore((s) => s.playbackStatus);
   const favoriteIds = useRadioStore((s) => s.favoriteIds);
   const filters = useRadioStore((s) => s.filters);
+  const cardViewMode = useRadioStore((s) => s.cardViewMode);
 
   const selectStation = useRadioStore((s) => s.selectStation);
   const toggleFavorite = useRadioStore((s) => s.toggleFavorite);
@@ -46,6 +49,7 @@ export function StationGrid({
   const setSortBy = useRadioStore((s) => s.setSortBy);
   const setSearchQuery = useRadioStore((s) => s.setSearchQuery);
   const resetFilters = useRadioStore((s) => s.resetFilters);
+  const toggleCardViewMode = useRadioStore((s) => s.toggleCardViewMode);
 
   const hasActiveFilters =
     filters.searchQuery.trim() !== '' ||
@@ -143,6 +147,28 @@ export function StationGrid({
                 <span>Réinitialiser</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={toggleCardViewMode}
+              title={
+                cardViewMode === 'minimal'
+                  ? 'Revenir à l’affichage standard'
+                  : 'Passer en affichage ultra-minimaliste'
+              }
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                cardViewMode === 'minimal'
+                  ? 'border-indigo-500/60 bg-indigo-600/20 text-indigo-200'
+                  : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700 hover:text-white'
+              }`}
+            >
+              {cardViewMode === 'minimal' ? (
+                <Rows3 className="h-3.5 w-3.5 text-indigo-400" />
+              ) : (
+                <List className="h-3.5 w-3.5 text-slate-400" />
+              )}
+              <span>{cardViewMode === 'minimal' ? 'Minimaliste' : 'Standard'}</span>
+            </button>
           </div>
         </div>
 
@@ -210,11 +236,16 @@ export function StationGrid({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div
+          className={`flex flex-col ${
+            cardViewMode === 'minimal' ? 'gap-1.5' : 'gap-2.5'
+          }`}
+        >
           {stations.map((station) => (
             <StationCard
               key={station.id}
               station={station}
+              viewMode={cardViewMode}
               isCurrent={currentStationId === station.id}
               playbackStatus={playbackStatus}
               isFavorite={favoriteIds.includes(station.id)}
