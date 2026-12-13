@@ -7,6 +7,7 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 
 ## [1.5.0] — 2026-12-13
 ### Added
+- **header** — Add Profile tab to the left of Radios tab in Header to display ProfileBar standalone
 - **station-modal** — Add White (#ffffff) and None (Sans) accent color options on / and /ipad
 - **theme** — Add selectable Light/Dark theme switcher next to language toggle on / and /ipad
 - **station-modal** — Add Favicon URL field with live mini preview and Auto fill from website on / and /ipad
@@ -14,6 +15,7 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **Technical Documentation & Agent Harness** — `docs/TECHNICAL.md`, `AGENTS.md`: Added architecture guide, iOS 10 ES5 invariants, verification checklist, and automated release-note workflow (`scripts/release-note.mjs`).
 
 ### Changed
+- **header** — Optimize top header for mobile, show active profile name, and move EN/FR, theme, M3U/PDF, and Add stream into ProfileBar
 - **grid** — Remove redundant ikho Catalog (BUILT_IN) origin tab to align with System Profile and /ipad
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 

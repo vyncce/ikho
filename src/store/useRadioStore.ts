@@ -64,7 +64,7 @@ interface RadioState {
   playbackStatus: PlaybackStatus;
   errorMessage: string | null;
   visualizerMode: VisualizerMode;
-  activeTab: 'stations' | 'discover' | 'analytics';
+  activeTab: 'profile' | 'stations' | 'discover' | 'analytics';
   filters: FilterState;
 
   // Actions - Station CRUD
@@ -99,7 +99,7 @@ interface RadioState {
   clearAnalytics: () => void;
 
   // Actions - Navigation & Filters
-  setActiveTab: (tab: 'stations' | 'discover' | 'analytics') => void;
+  setActiveTab: (tab: 'profile' | 'stations' | 'discover' | 'analytics') => void;
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: StationCategory | 'ALL') => void;
   setSelectedOrigin: (origin: FilterState['selectedOrigin']) => void;

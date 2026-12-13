@@ -21,6 +21,7 @@ export interface Translations {
   header: {
     livePortal: string;
     statsSummary: (total: number, favs: number, custom: number) => string;
+    tabProfile: string;
     tabRadios: string;
     tabDiscover: string;
     tabAnalytics: string;
@@ -186,6 +187,7 @@ const en: Translations = {
     livePortal: 'Live Portal',
     statsSummary: (total, favs, custom) =>
       `${total} radios • ${favs} favorites • ${custom} custom streams`,
+    tabProfile: 'Profile',
     tabRadios: 'Radios',
     tabDiscover: 'Discover',
     tabAnalytics: 'Analytics',
@@ -355,6 +357,7 @@ const fr: Translations = {
     livePortal: 'Live Portal',
     statsSummary: (total, favs, custom) =>
       `${total} radios • ${favs} favoris • ${custom} flux perso`,
+    tabProfile: 'Profil',
     tabRadios: 'Radios',
     tabDiscover: 'Découvrir',
     tabAnalytics: 'Analytique',

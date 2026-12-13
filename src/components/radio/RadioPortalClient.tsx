@@ -157,13 +157,7 @@ export function RadioPortalClient() {
       {/* Ambient background glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-indigo-950/35 via-slate-950/60 to-transparent" />
 
-      <Header
-        totalStationsCount={allStations.length}
-        customStationsCount={customStations.length}
-        favoritesCount={favoriteIds.length}
-        onOpenAddModal={handleOpenCreateModal}
-        onOpenImportExportModal={() => setIsImportExportOpen(true)}
-      />
+      <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
         {/* Keyboard Shortcuts & Quick Status Banner */}
@@ -193,19 +187,21 @@ export function RadioPortalClient() {
           </div>
         </div>
 
-        {activeTab === 'stations' ? (
-          <div className="space-y-4">
-            <ProfileBar />
-            <StationGrid
-              stations={filteredStations}
-              allStationsCount={profileStationsCount}
-              customCount={customStations.length}
-              favoritesCount={favoriteIds.length}
-              stationMinutesMap={stationMinutesMap}
-              onOpenAddModal={handleOpenCreateModal}
-              onEditStation={handleOpenEditModal}
-            />
-          </div>
+        {activeTab === 'profile' ? (
+          <ProfileBar
+            onOpenAddModal={handleOpenCreateModal}
+            onOpenImportExportModal={() => setIsImportExportOpen(true)}
+          />
+        ) : activeTab === 'stations' ? (
+          <StationGrid
+            stations={filteredStations}
+            allStationsCount={profileStationsCount}
+            customCount={customStations.length}
+            favoritesCount={favoriteIds.length}
+            stationMinutesMap={stationMinutesMap}
+            onOpenAddModal={handleOpenCreateModal}
+            onEditStation={handleOpenEditModal}
+          />
         ) : activeTab === 'discover' ? (
           <DiscoverStations allStations={allStations} />
         ) : (

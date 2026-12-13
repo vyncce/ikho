@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import {
   Check,
+  Download,
   Lock,
+  Moon,
   Pencil,
   Plus,
+  Sun,
   Trash2,
   User,
   Users,
@@ -18,10 +21,21 @@ import {
   useRadioStore,
 } from '@/store/useRadioStore';
 
-export function ProfileBar() {
+interface ProfileBarProps {
+  onOpenAddModal: () => void;
+  onOpenImportExportModal: () => void;
+}
+
+export function ProfileBar({
+  onOpenAddModal,
+  onOpenImportExportModal,
+}: ProfileBarProps) {
   const profiles = useRadioStore((s) => s.profiles);
   const activeProfileId = useRadioStore((s) => s.activeProfileId);
   const locale = useRadioStore((s) => s.locale);
+  const toggleLocale = useRadioStore((s) => s.toggleLocale);
+  const theme = useRadioStore((s) => s.theme);
+  const toggleTheme = useRadioStore((s) => s.toggleTheme);
   const setActiveProfile = useRadioStore((s) => s.setActiveProfile);
   const createProfile = useRadioStore((s) => s.createProfile);
   const renameProfile = useRadioStore((s) => s.renameProfile);
@@ -114,6 +128,49 @@ export function ProfileBar() {
               <span>{t.profile.newProfile}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            title="Switch language (EN / FR)"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:border-indigo-500/60 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <span className={locale === 'en' ? 'text-indigo-400' : 'text-slate-500'}>EN</span>
+            <span className="text-slate-600">/</span>
+            <span className={locale === 'fr' ? 'text-indigo-400' : 'text-slate-500'}>FR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? t.header.switchToLight : t.header.switchToDark}
+            aria-label={theme === 'dark' ? t.header.switchToLight : t.header.switchToDark}
+            className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 p-1.5 text-slate-200 hover:border-indigo-500/60 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-indigo-500" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenImportExportModal}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-slate-700 hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5 text-emerald-400" />
+            <span>M3U / PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-indigo-500 transition-colors cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{t.header.addStream}</span>
+          </button>
         </div>
       </div>
 
