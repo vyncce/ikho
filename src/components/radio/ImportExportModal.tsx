@@ -94,6 +94,24 @@ export function ImportExportModal({
           </div>
         )}
 
+        {/* Quick Reset to System Stations */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5">
+          <p className="text-xs text-slate-300">
+            {t.importExport.resetDesc}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              resetToSystemStations();
+              setFeedbackMessage(t.importExport.resetDone);
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-500 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>{t.importExport.resetBtn}</span>
+          </button>
+        </div>
+
         {/* Section 1: Export M3U8 & PDF */}
         <div className="mt-5 space-y-3">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -254,29 +272,6 @@ export function ImportExportModal({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Section 3: Reset to System Stations */}
-        <div className="mt-6 space-y-3 border-t border-slate-800 pt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            {t.importExport.resetSection}
-          </h3>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3.5">
-            <p className="text-xs text-slate-300 max-w-md">
-              {t.importExport.resetDesc}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                resetToSystemStations();
-                setFeedbackMessage(t.importExport.resetDone);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-600/20 px-3.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-600/35 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>{t.importExport.resetBtn}</span>
-            </button>
           </div>
         </div>
       </div>

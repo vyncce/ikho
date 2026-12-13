@@ -35,11 +35,12 @@ export async function GET(): Promise<Response> {
     html, body {
       margin: 0;
       padding: 0;
+      height: 100%;
       background-color: #020617;
       color: #f8fafc;
       font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
       -webkit-text-size-adjust: 100%;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     button, input, select, textarea {
@@ -49,12 +50,28 @@ export async function GET(): Promise<Response> {
 
     .app-shell {
       max-width: 1024px;
+      height: 100%;
       margin: 0 auto;
-      padding: 16px 18px 28px 18px;
+      padding: 16px 18px 0 18px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+    }
+
+    .catalog-scroll {
+      -webkit-flex: 1 1 auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 28px;
     }
 
     /* Top Bar */
     .topbar {
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
       display: -webkit-flex;
       display: flex;
       -webkit-align-items: center;
@@ -173,6 +190,8 @@ export async function GET(): Promise<Response> {
 
     /* Player Hero / Kiosk Dock */
     .player-card {
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0;
       background-color: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 18px;
@@ -351,6 +370,12 @@ export async function GET(): Promise<Response> {
     }
 
     /* Kiosk Mode */
+    .app-shell.kiosk-active {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 28px;
+    }
+
     .kiosk-active .catalog-section {
       display: none;
     }
@@ -960,6 +985,7 @@ export async function GET(): Promise<Response> {
     </div>
 
     <!-- Catalog & Filters -->
+    <div class="catalog-scroll">
     <div class="catalog-section">
       <div class="filters-bar">
         <div class="filter-row">
@@ -967,7 +993,7 @@ export async function GET(): Promise<Response> {
           <select id="categorySelect" class="select-input">
             <option id="allCategoriesOpt" value="ALL">All categories</option>
           </select>
-          <button id="viewModeBtn" type="button" class="btn" style="margin-bottom:8px;">View: Standard</button>
+          <button id="viewModeBtn" type="button" class="btn" style="margin-bottom:8px;padding:7px 10px;" title="View: Standard" aria-label="View: Standard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         </div>
         <div class="tabs-row">
           <button type="button" class="tab-btn tab-btn-active" data-origin="ALL"><span id="tabAllLabel">All</span> (<span id="countAll">0</span>)</button>
@@ -984,6 +1010,7 @@ export async function GET(): Promise<Response> {
     </div>
     <div style="text-align:center;margin-top:10px;">
       <button id="resetSystemBtn" type="button" class="btn" style="font-size:12px;padding:6px 12px;">Reset to System radios</button>
+    </div>
     </div>
   </div>
 
@@ -1116,11 +1143,6 @@ export async function GET(): Promise<Response> {
           discover: 'Discover',
           add: '+ Add',
           iosHint: 'iPad tip: use the physical volume buttons on the side. Add this page to your Home Screen via Share for full-screen mode.',
-          profileHeading: 'PROFILE',
-          systemProfile: 'System Profile',
-          rename: 'Rename',
-          del: 'Delete',
-          newProfile: '+ New',
           searchPlaceholder: 'Search a radio, genre, country...',
           allCategories: 'All categories',
           viewStd: 'View: Standard',
@@ -1138,8 +1160,6 @@ export async function GET(): Promise<Response> {
           ready: 'Ready',
           emptyGrid: 'No radio found for this filter.',
           editBtn: 'Edit',
-          assignBtn: '+ Profile',
-          readOnlyFav: 'System Profile is read-only: create a profile to customize favorites.',
           days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
           months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
         },
@@ -1149,11 +1169,6 @@ export async function GET(): Promise<Response> {
           discover: 'Découvrir',
           add: '+ Ajouter',
           iosHint: 'Astuce iPad : utilisez les boutons physiques de volume sur la tranche. Ajoutez cette page à l\\'écran d\\'accueil via Partager pour le mode plein écran.',
-          profileHeading: 'PROFIL',
-          systemProfile: 'Profil System',
-          rename: 'Renommer',
-          del: 'Supprimer',
-          newProfile: '+ Nouveau',
           searchPlaceholder: 'Rechercher une radio, un genre, un pays...',
           allCategories: 'Toutes catégories',
           viewStd: 'Vue : Standard',
@@ -1171,8 +1186,6 @@ export async function GET(): Promise<Response> {
           ready: 'Prêt',
           emptyGrid: 'Aucune radio trouvée pour ce filtre.',
           editBtn: 'Éditer',
-          assignBtn: '+ Profil',
-          readOnlyFav: 'Profil System en lecture seule : créez un profil pour personnaliser vos favoris.',
           days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
           months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
         }
@@ -1573,13 +1586,10 @@ export async function GET(): Promise<Response> {
 
       function renderViewModeBtn() {
         var btn = document.getElementById('viewModeBtn');
-        if (state.viewMode === 'minimal') {
-          btn.className = 'btn btn-active';
-          btn.textContent = tr('viewMin');
-        } else {
-          btn.className = 'btn';
-          btn.textContent = tr('viewStd');
-        }
+        var label = state.viewMode === 'minimal' ? tr('viewMin') : tr('viewStd');
+        btn.className = state.viewMode === 'minimal' ? 'btn btn-active' : 'btn';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
       }
 
       function applyTheme() {

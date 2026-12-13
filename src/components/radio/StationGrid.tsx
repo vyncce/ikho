@@ -5,11 +5,10 @@ import {
   Filter,
   Heart,
   Layers,
-  List,
   Plus,
   Radio,
   RotateCcw,
-  Rows3,
+  Settings,
 } from 'lucide-react';
 import { STATION_CATEGORIES } from '@/data/default-stations';
 import { getTranslations } from '@/lib/i18n';
@@ -142,18 +141,15 @@ export function StationGrid({
             <button
               type="button"
               onClick={toggleCardViewMode}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              title={cardViewMode === 'minimal' ? t.grid.viewMinimal : t.grid.viewStandard}
+              aria-label={cardViewMode === 'minimal' ? t.grid.viewMinimal : t.grid.viewStandard}
+              className={`inline-flex items-center justify-center rounded-lg border p-1.5 transition-colors cursor-pointer ${
                 cardViewMode === 'minimal'
-                  ? 'border-indigo-500/60 bg-indigo-600/20 text-indigo-200'
-                  : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700 hover:text-white'
+                  ? 'border-indigo-500/60 bg-indigo-600/20 text-indigo-300'
+                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-white'
               }`}
             >
-              {cardViewMode === 'minimal' ? (
-                <Rows3 className="h-3.5 w-3.5 text-indigo-400" />
-              ) : (
-                <List className="h-3.5 w-3.5 text-slate-400" />
-              )}
-              <span>{cardViewMode === 'minimal' ? t.grid.viewMinimal : t.grid.viewStandard}</span>
+              <Settings className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

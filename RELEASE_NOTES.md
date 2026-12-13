@@ -7,6 +7,8 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 
 ## [1.5.0] — 2026-12-13
 ### Added
+- **ui** — Replace Minimal/Standard view toggle button with gear settings icon on / and /ipad
+- **ipad** — Freeze topbar and player card on /ipad with scrollable catalog container
 - **catalog** — Remove obsolete My Streams filter from /, /ipad, Analytics, and PDF export
 - **catalog** — Allow editing and deleting System stations on / and /ipad and add Reset to System button in Import/Export modal
 - **grid** — Add Recents filter button next to My Streams to list recently listened stations on / and /ipad
@@ -43,6 +45,8 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **analytics** — Fix duplicate React key error in ListeningAnalytics top stations bar chart
+- **ui** — Place Reset to System radios bar at top of Import/Export modal for immediate visibility
 - **profile** — Show My Streams only on System Profile and auto-assign new streams created via Stream modal to active custom profile on / and /ipad
 - **discover** — Allow toggling (add/remove) station in active custom profile using the same button in Discover on / and /ipad
 - **profile** — Scope All, Fav, and My Streams filters and counters strictly to active profile stationIds on / and /ipad
@@ -54,6 +58,9 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **header** — Stack 4-tab switcher full-width below brand on mobile and disable sticky header on small screens
 - **discover** — Match discovered stations against active profile and allow adding existing catalog streams into active custom profile
 - **profile** — Scope All station counter in StationGrid and /ipad to active profile stations instead of global catalog
+
+### Maintenance
+- **ipad** — Remove leftover unused profile i18n keys from /ipad
 
 ---
 

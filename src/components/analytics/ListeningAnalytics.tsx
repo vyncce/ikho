@@ -301,7 +301,7 @@ export function ListeningAnalytics({ allStations }: ListeningAnalyticsProps) {
                     <Bar dataKey="minutes" name="Minutes" radius={[6, 6, 0, 0]}>
                       {topStationsData.map((entry, idx) => (
                         <Cell
-                          key={entry.name}
+                          key={`${entry.name}-${idx}`}
                           fill={CHART_COLORS[idx % CHART_COLORS.length] ?? '#6366f1'}
                         />
                       ))}
