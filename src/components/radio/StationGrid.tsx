@@ -61,46 +61,46 @@ export function StationGrid({
   return (
     <section className="space-y-6">
       {/* Filter Controls Bar */}
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 backdrop-blur-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Origin Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-3 sm:p-4 backdrop-blur-sm space-y-3 sm:space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          {/* Origin Filter Tabs + Reset */}
+          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setSelectedOrigin('ALL')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 filters.selectedOrigin === 'ALL'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
               }`}
             >
-              <Layers className="h-3.5 w-3.5" />
+              <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
               <span>{t.grid.all} ({allStationsCount})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSelectedOrigin('FAVORITES')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 filters.selectedOrigin === 'FAVORITES'
                   ? 'bg-rose-600 text-white shadow-sm'
                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
               }`}
             >
-              <Heart className="h-3.5 w-3.5" />
+              <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
               <span>{t.grid.favorites} ({favoritesCount})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSelectedOrigin('CUSTOM')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 filters.selectedOrigin === 'CUSTOM'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
               }`}
             >
-              <Radio className="h-3.5 w-3.5" />
+              <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
               <span>{t.grid.myStreams} ({customCount})</span>
             </button>
 
@@ -110,9 +110,9 @@ export function StationGrid({
                 onClick={resetFilters}
                 title={t.common.reset}
                 aria-label={t.common.reset}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:border-slate-700 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 p-1 sm:p-1.5 text-slate-300 hover:border-slate-700 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </button>
             )}
           </div>

@@ -22,6 +22,8 @@ Use `npm run release-note -- --type <feat|fix|chore|docs> --scope <scope> --mess
 - **PROFILE Naming** — `src/components/radio/ProfileBar.tsx`, `src/app/ipad/route.ts`: Renamed *Profils & Contextes* section to **PROFILE** (`PROFIL` in French).
 
 ### Fixed
+- **header** — Keep top header sticky on all screen sizes including mobile
+- **grid** — Compact spacing and sizing of All, Fav, My Streams, and Reset buttons to fit on one mobile row
 - **header** — Stack 4-tab switcher full-width below brand on mobile and disable sticky header on small screens
 - **discover** — Match discovered stations against active profile and allow adding existing catalog streams into active custom profile
 - **profile** — Scope All station counter in StationGrid and /ipad to active profile stations instead of global catalog
