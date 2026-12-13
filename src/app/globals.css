@@ -110,7 +110,7 @@ html.light .bg-indigo-600,
 html.light .bg-indigo-600 .text-white,
 html.light .bg-rose-600,
 html.light .bg-emerald-600,
-html.light .bg-gradient-to-br {
+html.light .bg-linear-to-br {
   color: #ffffff !important;
 }
 

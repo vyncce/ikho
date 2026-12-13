@@ -37,7 +37,7 @@ export function Header() {
         {/* Brand + Navigation Tabs */}
         <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white shadow-lg shadow-indigo-500/20">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-emerald-500 text-white shadow-lg shadow-indigo-500/20">
               <Radio className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div className="min-w-0">

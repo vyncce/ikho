@@ -155,7 +155,7 @@ export function RadioPortalClient() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 pb-28">
       {/* Ambient background glow */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-indigo-950/35 via-slate-950/60 to-transparent" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-linear-to-b from-indigo-950/35 via-slate-950/60 to-transparent" />
 
       <Header />
 
